@@ -10,18 +10,18 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   //,-------------------------------------------------------.      ,-------------------------------------------------------------.
      KC_TAB,   KC_Q,    KC_W,    KC_E,   KC_R,   KC_T,  KC_UP,      KC_LEFT,  KC_Y,  KC_U,   KC_I,    KC_O,   KC_P,    KC_LBRC,
   //|--------+--------+--------+--------+--------+--------+----|  |--------+--------+--------+--------+-+--------+-----+----------|
-  // home row mods (GACS): A=gui S=alt D=ctl F=sft / J=sft K=ctl L=alt ;=gui
-     KC_CAPS, LGUI_T(KC_A), LALT_T(KC_S), LCTL_T(KC_D), LSFT_T(KC_F), KC_G, KC_DOWN,   KC_RIGHT, KC_H, LSFT_T(KC_J), LCTL_T(KC_K), LALT_T(KC_L), LGUI_T(KC_SCLN), KC_ENTER,
+  // home row: plain keys. mods: left bottom Z=sft X=ctrl C=alt V=gui / right bottom M=gui ,=alt .=ctrl thumb3=sft
+     KC_CAPS,  KC_A,    KC_S,    KC_D,    KC_F,  KC_G,  KC_DOWN,   KC_RIGHT, KC_H,  KC_J,    KC_K,    KC_L,    KC_SCLN,  KC_ENTER,
   //|--------+--------+--------+--------+--------+--------+----'  `--------+--------+--------+-------+-----------+--------+--------|
-     KC_LSFT,  KC_Z,    KC_X,    KC_C,    KC_V,  KC_B,  KC_MUTE,       RGB_MOD,  KC_N,  KC_M,   KC_COMM, KC_DOT, KC_SLSH, KC_DEL,
+      KC_LSFT,  LSFT_T(KC_Z), LCTL_T(KC_X), LALT_T(KC_C), LGUI_T(KC_V),  KC_B,  KC_MUTE,       RGB_MOD,  KC_N,  LGUI_T(KC_M), LALT_T(KC_COMM), LCTL_T(KC_DOT), KC_SLSH, KC_DEL,
   //|--------+--------+-------+-------+---------+--------+-----.  ,--------+--------+--------+--------+--------+--------+--------|
-                       KC_LALT,MO(1),  KC_SPC,                        KC_ENT,  MO(2),  KC_RCTL
-                 //`-----------------------------------------------'  `--------------------------'
+                        KC_LALT,MO(1),  KC_SPC,                        KC_ENT,  MO(2),  LSFT_T(KC_RCTL)
+                  //`-----------------------------------------------'  `--------------------------'
 
   ),
 
   [1] = LAYOUT(
-//--------------------------------Left Hand-----------------------------------| |--------------------------------Right Hand------------------------------------------------
+ //--------------------------------Left Hand-----------------------------------| |--------------------------------Right Hand------------------------------------------------
    //,-------------------------------------------------------.     ,-------------------------------------------------------------.
      KC_ESC,   KC_F1,    KC_F2,    KC_F3,   KC_F4,   KC_F5,                        KC_F6,  KC_F7,   KC_F8,    KC_F9,   KC_F10,    KC_BSPC,
   //,-------------------------------------------------------.      ,-------------------------------------------------------------.
@@ -29,9 +29,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   //|--------+--------+--------+--------+--------+--------+----|  |--------+--------+--------+--------+-+--------+-----+----------|
      KC_CAPS,  KC_A,    KC_S,    KC_D,    KC_F,  KC_G,  KC_DOWN,    KC_RIGHT, KC_H,  KC_J,   KC_K,    KC_L,   KC_SCLN, KC_ENTER, 
   //|--------+--------+--------+--------+--------+--------+----'  `--------+--------+--------+-------+-----------+--------+--------|
-     KC_LSFT,  KC_Z,    KC_X,    KC_C,    KC_V,  KC_B,  KC_MUTE,       RGB_MOD,  KC_N,  KC_M,   KC_COMM, KC_DOT, KC_SLSH, KC_DEL,
+     KC_LSFT,  LSFT_T(KC_Z), LCTL_T(KC_X), LALT_T(KC_C), LGUI_T(KC_V),  KC_B,  KC_MUTE,       RGB_MOD,  KC_N,  KC_M,   KC_COMM, KC_DOT, KC_SLSH, KC_DEL,
   //|--------+--------+-------+-------+---------+--------+-----.  ,--------+--------+--------+--------+--------+--------+--------|
-                         KC_LCTL,MO(1),  KC_SPC,                     KC_ENT,  MO(2), KC_RCTL
+                        KC_LCTL,MO(1),  KC_SPC,                     KC_ENT,  MO(2), KC_RCTL
   ),
 
   [2] = LAYOUT(
@@ -42,7 +42,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   //|--------+--------+--------+--------+--------+--------+----|  |--------+--------+--------+--------+-+--------+-----+----------|
      KC_CAPS,  KC_A,    KC_S,    KC_D,    KC_F,  KC_G,  KC_DOWN,    KC_RIGHT, KC_H,  KC_J,   KC_K,    KC_L,   KC_SCLN, KC_ENTER, 
   //|--------+--------+--------+--------+--------+--------+----'  `--------+--------+--------+-------+-----------+--------+--------|
-     KC_LSFT,  KC_Z,    KC_X,    KC_C,    KC_V,  KC_B,  KC_MUTE,       RGB_MOD,  KC_N,  KC_M,   KC_COMM, KC_DOT, KC_SLSH, KC_DEL,
+     KC_LSFT,  LSFT_T(KC_Z), LCTL_T(KC_X), LALT_T(KC_C), LGUI_T(KC_V),  KC_B,  KC_MUTE,       RGB_MOD,  KC_N,  KC_M,   KC_COMM, KC_DOT, KC_SLSH, KC_DEL,
   //|--------+--------+-------+-------+---------+--------+-----.  ,--------+--------+--------+--------+--------+--------+--------|
                           KC_LCTL,MO(1),  KC_SPC,                   KC_ENT,  MO(2), KC_RCTL
   ),
@@ -55,7 +55,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   //|--------+--------+--------+--------+--------+--------+----|  |--------+--------+--------+--------+-+--------+-----+----------|
      KC_CAPS,  KC_A,    KC_S,    KC_D,    KC_F,  KC_G,  KC_DOWN,    KC_RIGHT, KC_H,  KC_J,   KC_K,    KC_L,   KC_SCLN, KC_ENTER, 
   //|--------+--------+--------+--------+--------+--------+----'  `--------+--------+--------+-------+-----------+--------+--------|
-     KC_LSFT,  KC_Z,    KC_X,    KC_C,    KC_V,  KC_B,  KC_MUTE,       RGB_MOD,  KC_N,  KC_M,   KC_COMM, KC_DOT, KC_SLSH, KC_DEL,
+     KC_LSFT,  LSFT_T(KC_Z), LCTL_T(KC_X), LALT_T(KC_C), LGUI_T(KC_V),  KC_B,  KC_MUTE,       RGB_MOD,  KC_N,  KC_M,   KC_COMM, KC_DOT, KC_SLSH, KC_DEL,
   //|--------+--------+-------+-------+---------+--------+-----.  ,--------+--------+--------+--------+--------+--------+--------|
                       KC_LCTL,MO(1),  KC_SPC,                        KC_ENT,  MO(2),  KC_RCTL
                     //`--------------------------'  `--------------------------'
@@ -84,4 +84,357 @@ const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][2] = {
     //                  Encoder 1                                     Encoder 2
 };
 #endif
+
+// LED index -> (row, col). inverse of g_led_config.matrix_co in m57.c.
+// MUST be kept in sync: if the LED chain order changes in m57.c, update this too
+// or led_effective_keycode() and the splash wave distance math will silently break.
+static const uint8_t led_matrix[58][2] = {
+    {0,0}, {0,1}, {0,2}, {0,3}, {0,4}, {0,5},
+    {1,0}, {1,1}, {1,2}, {1,3}, {1,4}, {1,5}, {1,6},
+    {2,0}, {2,1}, {2,2}, {2,3}, {2,4}, {2,5}, {2,6},
+    {3,0}, {3,1}, {3,2}, {3,3}, {3,4}, {3,5},
+    {4,3}, {4,4}, {4,5},
+    {5,1}, {5,2}, {5,3}, {5,4}, {5,5}, {5,6},
+    {6,0}, {6,1}, {6,2}, {6,3}, {6,4}, {6,5}, {6,6},
+    {7,0}, {7,1}, {7,2}, {7,3}, {7,4}, {7,5}, {7,6},
+    {8,1}, {8,2}, {8,3}, {8,4}, {8,5}, {8,6},
+    {9,1}, {9,2}, {9,3},
+};
+
+static const uint8_t thumb_leds[6] = {26, 27, 28, 55, 56, 57};
+
+static const uint8_t mod_colors[4][3] = {
+    {255,   0,   0},
+    {  0, 255,   0},
+    {  0,   0, 255},
+    {255, 255, 255},
+};
+
+static const uint8_t layer_colors[11][3] = {
+    {0,   0,   0  },
+    {0,   204, 255},
+    {0,   204, 153},
+    {51,  204, 51 },
+    {136, 204, 0  },
+    {204, 204, 0  },
+    {204, 153, 0  },
+    {204, 102, 0  },
+    {204, 68,  0  },
+    {204, 17,  0  },
+    {221, 0,   68 },
+};
+
+#define PALETTE_SZ 112
+static const uint8_t palette_h[PALETTE_SZ] = {
+      0,  2,  4,  7,  9, 11, 14, 16, 18, 20, 23, 25, 27, 29, 32, 34,
+     36, 39, 41, 43, 45, 48, 50, 52, 55, 57, 59, 61, 64, 66, 68, 70,
+     73, 75, 77, 80, 82, 84, 86, 89, 91, 93, 96, 98,100,102,105,107,
+    109,111,114,116,118,121,123,125,127,130,132,134,136,139,141,143,
+    146,148,150,152,155,157,159,162,164,166,168,171,173,175,177,180,
+    182,184,187,189,191,193,196,198,200,203,205,207,209,212,214,216,
+    218,221,223,225,228,230,232,234,237,239,241,243,246,248,250,253,
+};
+
+static uint32_t splash_time[58];
+static uint8_t  splash_hue[58];
+#define SPLASH_MS       15000
+
+static uint8_t  color_cur[58][3];
+static uint8_t  color_prev[58][3];
+static uint8_t  color_targ[58][3];
+static uint32_t color_start[58];
+static uint32_t color_next[58];
+#define COLOR_FADE_MS 1000
+
+static uint16_t brightness[58];
+static uint32_t decay_timer;
+static matrix_row_t prev_matrix[MATRIX_ROWS];
+#define BOOST_PRESS      600
+#define BOOST_NEIGHBOR   300
+#define BRIGHTNESS_MAX 122400
+#define DECAY_MS           1
+
+static uint32_t anim_rng = 12345;
+
+#define BLEND_FAST_MS 150
+
+static uint8_t  blend_fr, blend_fg, blend_fb;
+static uint8_t  blend_tr, blend_tg, blend_tb;
+static uint32_t blend_start;
+static uint8_t  prev_mod_count;
+
+// Returns the effective keycode at a given LED's matrix position, walking
+// active layers from highest to lowest and resolving transparency. Uses
+// keymap_key_to_keycode (static flash keymap) which is identical on both
+// halves, not dynamic_keymap_get_keycode (per-half EEPROM) which is only
+// correct on the master half after a Vial write — the slave's EEPROM is
+// not synced (see config.h note at RGB_MATRIX_SPLIT).
+static uint16_t led_effective_keycode(uint8_t led) {
+    uint8_t row = led_matrix[led][0], col = led_matrix[led][1];
+    keypos_t key = {.col = col, .row = row};
+    layer_state_t active = layer_state | default_layer_state;
+    for (int8_t l = MAX_LAYER - 1; l >= 0; l--) {
+        if (active & ((layer_state_t)1 << l)) {
+            uint16_t kc = keymap_key_to_keycode(l, key);
+            if (kc != KC_TRANSPARENT && kc != KC_NO) return kc;
+        }
+    }
+    return keymap_key_to_keycode(0, key);
+}
+
+static uint8_t kc_mod_bits(uint16_t kc) {
+    if (IS_QK_MOD_TAP(kc)) return (kc >> 8) & 0x0F;
+    return 0;
+}
+
+#define THUMB_BASE  25
+#define THUMB_POP   204
+#define THUMB_HALF  500
+
+static int8_t   thumb_cur = -1;
+static uint32_t thumb_start;
+static uint32_t thumb_rng = 12345;
+
+static void thumb_pick_next(uint8_t led_min, uint8_t led_max) {
+    int8_t prev = thumb_cur;
+    uint8_t tries = 0;
+    for (;;) {
+        thumb_rng = thumb_rng * 1103515245 + 12345;
+        uint8_t idx = ((thumb_rng >> 16) & 0xFF) % 6;
+        int8_t next = thumb_leds[idx];
+        if (next != prev && next >= 0 && (uint8_t)next >= led_min && (uint8_t)next < led_max) {
+            thumb_cur = next;
+            break;
+        }
+        if (++tries >= 20) {
+            for (uint8_t j = 0; j < 6; j++) {
+                uint8_t led = thumb_leds[j];
+                if (led >= led_min && led < led_max && (int8_t)led != prev) {
+                    thumb_cur = (int8_t)led;
+                    break;
+                }
+            }
+            if (thumb_cur == prev) thumb_cur = led_min;
+            break;
+        }
+    }
+    thumb_start = g_rgb_timer - (THUMB_HALF / 8);
+}
+
+static uint8_t thumb_brightness(uint8_t led, uint8_t layer) {
+    if (layer == 0 || thumb_cur < 0) return 0;
+    if (led == thumb_cur) {
+        uint32_t t = g_rgb_timer - thumb_start;
+        if (t < THUMB_HALF)
+            return THUMB_BASE + (uint32_t)(THUMB_POP - THUMB_BASE) * t / THUMB_HALF;
+        if (t < THUMB_HALF * 2)
+            return THUMB_POP - (uint32_t)(THUMB_POP - THUMB_BASE) * (t - THUMB_HALF) / THUMB_HALF;
+        return THUMB_BASE;
+    }
+    return THUMB_BASE;
+}
+
+static void boost_add(uint8_t led, uint16_t a) {
+    if (led < 58) {
+        uint32_t n = (uint32_t)brightness[led] + a;
+        brightness[led] = n > UINT16_MAX ? UINT16_MAX : (uint16_t)n;
+    }
+}
+
+bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
+    uint8_t held  = get_mods() | get_oneshot_mods();
+    uint8_t layer = get_highest_layer(layer_state);
+    uint32_t now = g_rgb_timer;
+
+    for (uint8_t row = 0; row < MATRIX_ROWS; row++) {
+        matrix_row_t cur = matrix_get_row(row);
+        matrix_row_t chg = cur ^ prev_matrix[row];
+        prev_matrix[row] = cur;
+        for (uint8_t col = 0; col < MATRIX_COLS; col++) {
+            if (!(chg & (1u << col)) || !(cur & (1u << col))) continue;
+            uint8_t led = g_led_config.matrix_co[row][col];
+            if (led >= 58) continue;
+            splash_time[led] = now;
+            splash_hue[led] = now >> 8;
+            boost_add(led, BOOST_PRESS);
+            for (int8_t dr = -1; dr <= 1; dr++) {
+                for (int8_t dc = -1; dc <= 1; dc++) {
+                    if (!dr && !dc) continue;
+                    int8_t nr = (int8_t)row + dr, nc = (int8_t)col + dc;
+                    if (nr < 0 || nr >= MATRIX_ROWS || nc < 0 || nc >= MATRIX_COLS) continue;
+                    uint8_t nl = g_led_config.matrix_co[nr][nc];
+                    if (nl < 58) boost_add(nl, BOOST_NEIGHBOR);
+                }
+            }
+        }
+    }
+
+    if (now - decay_timer >= DECAY_MS) {
+        for (uint8_t i = 0; i < 58; i++) {
+            if (brightness[i]) brightness[i]--;
+        }
+        decay_timer = now;
+    }
+
+    for (uint8_t i = 0; i < 58; i++) {
+        if (color_next[i] && (int32_t)(now - color_next[i]) < 0) continue;
+        color_prev[i][0] = color_cur[i][0];
+        color_prev[i][1] = color_cur[i][1];
+        color_prev[i][2] = color_cur[i][2];
+        anim_rng = anim_rng * 1103515245 + 12345;
+        uint8_t idx = ((anim_rng >> 16) & 0xFF) % PALETTE_SZ;
+        HSV hsv = {palette_h[idx], 255, 255};
+        RGB rgb = hsv_to_rgb(hsv);
+        color_targ[i][0] = rgb.r;
+        color_targ[i][1] = rgb.g;
+        color_targ[i][2] = rgb.b;
+        anim_rng = anim_rng * 1103515245 + 12345;
+        if (!color_next[i])
+            color_next[i] = now + ((anim_rng >> 8) & 0xFFFF) % 5000;
+        else {
+            uint16_t p = 2000 + ((anim_rng >> 8) & 0xFFFF) % 13001;
+            color_next[i] = now + p;
+        }
+        color_start[i] = now;
+    }
+
+    for (uint8_t i = led_min; i < led_max; i++) {
+        if (!brightness[i]) continue;
+        uint32_t e = now - color_start[i];
+        uint8_t r, g, b;
+        if (e >= COLOR_FADE_MS) {
+            r = color_targ[i][0]; g = color_targ[i][1]; b = color_targ[i][2];
+        } else {
+            int16_t dr = (int16_t)color_targ[i][0] - (int16_t)color_prev[i][0];
+            int16_t dg = (int16_t)color_targ[i][1] - (int16_t)color_prev[i][1];
+            int16_t db = (int16_t)color_targ[i][2] - (int16_t)color_prev[i][2];
+            r = (uint8_t)((int16_t)color_prev[i][0] + (int16_t)((int32_t)dr * (int32_t)e / COLOR_FADE_MS));
+            g = (uint8_t)((int16_t)color_prev[i][1] + (int16_t)((int32_t)dg * (int32_t)e / COLOR_FADE_MS));
+            b = (uint8_t)((int16_t)color_prev[i][2] + (int16_t)((int32_t)db * (int32_t)e / COLOR_FADE_MS));
+        }
+        color_cur[i][0] = r; color_cur[i][1] = g; color_cur[i][2] = b;
+        uint16_t a = (uint32_t)brightness[i] * 255 / BRIGHTNESS_MAX;
+        if (a > 204) a = 204;
+        rgb_matrix_set_color(i, (uint16_t)r * a / 255,
+                                (uint16_t)g * a / 255,
+                                (uint16_t)b * a / 255);
+    }
+
+    if (layer > 0 && layer <= 10) {
+        if (thumb_cur < 0) thumb_pick_next(led_min, led_max);
+        else {
+            uint32_t t = now - thumb_start;
+            if (t >= THUMB_HALF * 2)
+                thumb_pick_next(led_min, led_max);
+        }
+        const uint8_t *lc = layer_colors[layer];
+        for (uint8_t j = 0; j < 6; j++) {
+            uint8_t led = thumb_leds[j];
+            if (led < led_min || led >= led_max) continue;
+            uint8_t br = thumb_brightness(led, layer);
+            if (br)
+                rgb_matrix_set_color(led, (uint16_t)lc[0] * br / 255,
+                                          (uint16_t)lc[1] * br / 255,
+                                          (uint16_t)lc[2] * br / 255);
+        }
+    }
+
+    uint16_t sr = 0, sg = 0, sb = 0;
+    uint8_t  mc = 0;
+    for (uint8_t b = 0; b < 4; b++) {
+        if (held & (1 << b)) {
+            sr += mod_colors[b][0]; sg += mod_colors[b][1]; sb += mod_colors[b][2];
+            mc++;
+        }
+    }
+
+    uint8_t tr, tg, tb;
+    if (mc == 0) {
+        tr = tg = tb = 0;
+    } else if (mc == 4) {
+        tr = tg = tb = 255;
+    } else {
+        tr = sr / mc; tg = sg / mc; tb = sb / mc;
+    }
+
+    if (mc == 0) {
+        blend_fr = blend_fg = blend_fb = 0;
+        blend_tr = blend_tg = blend_tb = 0;
+    } else if (prev_mod_count == 0) {
+        blend_fr = blend_tr = tr;
+        blend_fg = blend_tg = tg;
+        blend_fb = blend_tb = tb;
+        blend_start = now;
+    } else if (tr != blend_tr || tg != blend_tg || tb != blend_tb) {
+        uint32_t elapsed = now - blend_start;
+        if (elapsed < BLEND_FAST_MS) {
+            blend_fr = blend_fr + (uint16_t)(blend_tr - blend_fr) * elapsed / BLEND_FAST_MS;
+            blend_fg = blend_fg + (uint16_t)(blend_tg - blend_fg) * elapsed / BLEND_FAST_MS;
+            blend_fb = blend_fb + (uint16_t)(blend_tb - blend_fb) * elapsed / BLEND_FAST_MS;
+        } else {
+            blend_fr = blend_tr; blend_fg = blend_tg; blend_fb = blend_tb;
+        }
+        blend_tr = tr; blend_tg = tg; blend_tb = tb;
+        blend_start = now;
+    }
+    prev_mod_count = mc;
+
+    if (mc > 0) {
+        uint32_t elapsed = now - blend_start;
+        uint8_t cr, cg, cb;
+        if (elapsed >= BLEND_FAST_MS) {
+            cr = blend_tr; cg = blend_tg; cb = blend_tb;
+        } else {
+            cr = blend_fr + (uint16_t)(blend_tr - blend_fr) * elapsed / BLEND_FAST_MS;
+            cg = blend_fg + (uint16_t)(blend_tg - blend_fg) * elapsed / BLEND_FAST_MS;
+            cb = blend_fb + (uint16_t)(blend_tb - blend_fb) * elapsed / BLEND_FAST_MS;
+        }
+        for (uint8_t i = led_min; i < led_max; i++) {
+            uint8_t bits = kc_mod_bits(led_effective_keycode(i));
+            if (bits & held)
+                rgb_matrix_set_color(i, cr, cg, cb);
+            else if (bits) {
+                for (uint8_t b = 0; b < 4; b++) {
+                    if (bits & (1 << b)) {
+                        rgb_matrix_set_color(i, mod_colors[b][0] / 33,
+                                                mod_colors[b][1] / 33,
+                                                mod_colors[b][2] / 33);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    for (uint8_t i = led_min; i < led_max; i++) {
+        uint16_t r = 0, g = 0, b = 0;
+        for (uint8_t k = led_min; k < led_max; k++) {
+            if (!splash_time[k]) continue;
+            uint32_t et = now - splash_time[k];
+            if (et >= SPLASH_MS) { splash_time[k] = 0; continue; }
+            int16_t dr = (int16_t)led_matrix[i][0] - (int16_t)led_matrix[k][0];
+            int16_t dc = (int16_t)led_matrix[i][1] - (int16_t)led_matrix[k][1];
+            if (dr < 0) dr = -dr;
+            if (dc < 0) dc = -dc;
+            int16_t dist = (dr > dc) ? dr + dc / 2 : dc + dr / 2;
+            int16_t wave = (int32_t)et * 5 / 1000;
+            int16_t d = dist - wave;
+            if (d >= 0 && d < 4) {
+                int16_t a = 64 - (int16_t)d * 16;
+                if (a <= 0) continue;
+                a = (int32_t)a * (int32_t)(SPLASH_MS - et) / SPLASH_MS;
+                if (!a) continue;
+                HSV hsv = {splash_hue[k], 255, (uint8_t)a};
+                RGB rgb = hsv_to_rgb(hsv);
+                r += rgb.r; g += rgb.g; b += rgb.b;
+            }
+        }
+        if (r > 255) r = 255;
+        if (g > 255) g = 255;
+        if (b > 255) b = 255;
+        if (r || g || b) rgb_matrix_set_color(i, r, g, b);
+    }
+
+    return false;
+}
 

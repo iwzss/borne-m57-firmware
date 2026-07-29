@@ -12,7 +12,7 @@ RGB_MATRIX_CUSTOM_USER = yes
 # the host. see ~/projects/keyboard_borne_steno.
 NKRO_ENABLE = yes
 
-# urob-style "timeless" home row mods on layer 0.
+# bottom-row mod-taps on layer 0 (left: Z=sft X=ctrl C=alt V=gui, right: M=gui ,=alt .=ctrl thumb3=sft).
 # CHORDAL_HOLD resolves cross-hand mod-tap holds instantly (no tapping-term wait).
 # same-hand holds still need TAPPING_TERM. requires recent vial-qmk (post-2024
 # qmk rebase). if build fails with "unknown CHORDAL_HOLD", drop this and rely

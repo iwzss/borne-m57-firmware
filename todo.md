@@ -24,44 +24,16 @@ vendor set `BOOTLOADER=custom` in info.json but never wrote the implementation -
 
 ## open / future
 
+### rgb_matrix indicators + per-key animation system [shipped, branch `led-mods`]
+
+`rgb_matrix_indicators_advanced_user` in `keymap.c` now provides: per-key splash wave on press (O(N²) Manhattan distance ring), bottom-row modifier highlighting with per-mod color blending and Vial-dynamic keycode lookup, thumb cluster layer indicator with breathing "pop" animation, and brightness decay model. Full implementation in `rgb_matrix_indicators_advanced_user`, ~350 lines.
+
 ### bench-gated: split-role edges from the 2026-07-11 code review
 
 both need the physical board; don't change code past this without running the check.
 
 1. **slave-gated usb self-heal** (shipped as a one-line guard in `housekeeping_task_kb`, m57.c): verify the LUKS cold-boot path still works (cable in left, both halves alive at the prompt) - the guard must not fire on the master half.
 2. **60s dark-left on desk replug into the right half**: measure it (source says up to 60s), then decide - document as acceptable, or break the left half's wait early (e.g. on split-serial traffic from an active master). don't shorten the 60s blindly - it's the LUKS fix.
-
-### feature: per-key static color override
-
-use `rgb_matrix_indicators_advanced_user` in `source/m57/keymaps/via/keymap.c` - paints on top of whatever animation is running, every frame.
-
-decide first:
-- which keys / which colors
-- always on, or only on specific layer, or only when pressed
-
-example shape (fill in matrix positions + rgb):
-
-```c
-bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
-    uint8_t led = g_led_config.matrix_co[row][col];
-    if (led != NO_LED && led >= led_min && led < led_max) {
-        rgb_matrix_set_color(led, R, G, B);
-    }
-    return false;
-}
-```
-
-alt path for reactive-tint only: change default hue via `rgb_matrix_sethsv_noeeprom(h,s,v)` in `keyboard_post_init_user` - cheaper than indicators but affects all effects.
-
-### feature: modifier-held highlighting
-
-same hook (`rgb_matrix_indicators_advanced_user`), use `get_mods() | get_oneshot_mods()` to read current modifier state. recommended variant: highlight the mod key itself - catches stuck mods and one-shot state with low visual noise.
-
-```c
-uint8_t mods = get_mods() | get_oneshot_mods();
-if (mods & MOD_MASK_SHIFT) { rgb_matrix_set_color(led_for_shift, R, G, B); }
-// ... CTRL / ALT / GUI similarly
-```
 
 ### feature: MO1+MO3 chord to reach a new layer
 
@@ -71,10 +43,6 @@ decisions before coding:
 - target layer index. 10 dynamic layers are already configured (`DYNAMIC_KEYMAP_LAYER_COUNT = 10`), so pick a free slot or bump the count (and check eeprom budget against the 4kb cap).
 - what goes on the new layer. without a defined keymap it's just dead weight.
 - whether to add it as a vial-editable dynamic layer or hardcode in source.
-
-### feature: layer indicator
-
-with 10 dynamic layers configured, a single LED (or zone) showing active layer pays off quickly. same hook + `get_highest_layer(layer_state)`. consider mapping each layer to a distinct hue.
 
 ### nice-to-have: fix info.json syntax
 
