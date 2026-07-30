@@ -121,6 +121,44 @@ próximo passo: implementar o firmware-side toggle pro scroll lock (user keycode
 
 aplicar o padrão do item 1: o user flag e o LED alvo devem ser variáveis configuráveis, não hardcoded.
 
+### feature: expor parâmetros de animação como live-editable no Vial (QMK settings + EEPROM)
+
+objetivo: trocar os `#define` do `borne_anim_config.h` que fazem sentido editar em runtime por variáveis EEPROM-backed registradas como QMK settings IDs — assim o Vial GUI renderiza sliders, toggles e color pickers nativos **sem precisar rebuildar o app desktop**.
+
+mecanismo: o Vial expõe `vial_get_keycode_value`/`vial_set_keycode_value` e reconhece QMK settings IDs padrão (`id_rgb_matrix_saturation`, `id_rgb_matrix_speed`, etc.) como controles nativos. Settings customizados (uint8, uint16, boolean) também são reconhecidos como controles genéricos.
+
+o que é viável expor sem rebuildar o Vial:
+
+| parâmetro | tipo Vial | bytes EEPROM |
+|-----------|-----------|-------------|
+| `*_ENABLE` toggles (heatmap, splash, mod, thumb) | boolean (1 bit) | 1 cada |
+| `HEATMAP_BRIGHTNESS_CAP` | uint8 slider 0-255 | 1 |
+| `HEATMAP_COLOR_NEXT_MIN/MAX` | uint16 slider 0-30000ms | 2 cada |
+| `SPLASH_SPEED`, `SPLASH_RADIUS` | uint8 slider | 1 cada |
+| `MOD_COLOR_*` (ctrl, gui, alt, shift) | color picker (rgb) | 3 cada |
+| `THUMB_BASE`, `THUMB_POP` | uint8 slider 0-255 | 1 cada |
+
+o que NÃO é trivial:
+- valores maiores que 16-bit (precisa de 2 slots por parâmetro)
+- os ~50 parâmetros atuais consumiriam boa parte da cota de EEPROM (4kb total, já dividida com 10 layers dinâmicas + macros + wear leveling overhead)
+- cada slot de QMK setting consome um ID do namespace + bytes de EEPROM
+
+custo de implementação por parâmetro:
+1. declarar variável extern no header em vez de `#define`
+2. inicializar com valor padrão no `keyboard_post_init_kb` (ou lazy init na primeira leitura)
+3. ler da EEPROM no ponto de uso em vez de constante
+4. registrar `VIAL_*` hooks (`vial_get_keycode_value` / `vial_set_keycode_value`) para cada parâmetro
+
+trade-off: ~50 parâmetros × 1-3 bytes = 50-150 bytes. viável se escolhermos só os 10-15 mais importantes (toggles, cores, velocidades). o resto fica como `#define` compile-time.
+
+fases sugeridas:
+- (a) implementar 1 parâmetro piloto (ex: `SPLASH_SPEED`) como prova de conceito — EEPROM, hook Vial, slider na GUI
+- (b) expandir para os toggles `*_ENABLE` (4 parâmetros, 1 byte cada)
+- (c) expandir para cores e sliders restantes (~10 parâmetros)
+- (d) documentar o padrão para que novos parâmetros sigam o mesmo molde
+
+depende de: raw HID não é necessário — o Vial usa o protocolo VIA padrão (RAW_USAGE_ID) que já está habilitado. a infra de EEPROM (`wear_leveling`) também já está ativa.
+
 ### feature: reactive lighting for macros, combos, and system events
 
 iluminação que reage a eventos específicos além do keypress normal:

@@ -453,6 +453,35 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
     }
 #endif // SPLASH_ENABLE
 
+#if LOCK_BLINK_ENABLE
+    {
+        led_t led_state = host_keyboard_led_state();
+        bool blink_on = ((now / LOCK_BLINK_PERIOD_MS) % 2) == 0;
+
+        if (led_state.caps_lock) {
+            uint8_t led = CAPS_LOCK_BLINK_LED;
+            if (led >= led_min && led < led_max) {
+                if (blink_on) {
+                    rgb_matrix_set_color(led, CAPS_LOCK_BLINK_R, CAPS_LOCK_BLINK_G, CAPS_LOCK_BLINK_B);
+                } else {
+                    rgb_matrix_set_color(led, 0, 0, 0);
+                }
+            }
+        }
+
+        if (led_state.num_lock) {
+            uint8_t led = NUM_LOCK_BLINK_LED;
+            if (led >= led_min && led < led_max) {
+                if (blink_on) {
+                    rgb_matrix_set_color(led, NUM_LOCK_BLINK_R, NUM_LOCK_BLINK_G, NUM_LOCK_BLINK_B);
+                } else {
+                    rgb_matrix_set_color(led, 0, 0, 0);
+                }
+            }
+        }
+    }
+#endif // LOCK_BLINK_ENABLE
+
     return false;
 }
 
