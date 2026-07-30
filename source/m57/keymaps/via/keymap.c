@@ -4,10 +4,6 @@
 
 #include "hal_pal.h"
 #include "borne_anim_config.h"
-#include "anim_eeprom.h"
-#ifdef VIA_CUSTOM_LIGHTING_ENABLE
-#    include "transactions.h"
-#endif
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   [0] = LAYOUT(
    //,-------------------------------------------------------.     ,-------------------------------------------------------------.
@@ -221,20 +217,20 @@ static void thumb_pick_next(uint8_t led_min, uint8_t led_max) {
             break;
         }
     }
-    thumb_start = g_rgb_timer - (g_anim.thumb_half / 8);
+    thumb_start = g_rgb_timer - (THUMB_HALF / 8);
 }
 
 static uint8_t thumb_brightness(uint8_t led, uint8_t layer) {
     if (layer == 0 || thumb_cur < 0) return 0;
     if (led == thumb_cur) {
         uint32_t t = g_rgb_timer - thumb_start;
-        if (t < g_anim.thumb_half)
-            return g_anim.thumb_base + (uint32_t)(g_anim.thumb_pop - g_anim.thumb_base) * t / g_anim.thumb_half;
-        if (t < g_anim.thumb_half * 2)
-            return g_anim.thumb_pop - (uint32_t)(g_anim.thumb_pop - g_anim.thumb_base) * (t - g_anim.thumb_half) / g_anim.thumb_half;
-        return g_anim.thumb_base;
+        if (t < THUMB_HALF)
+            return THUMB_BASE + (uint32_t)(THUMB_POP - THUMB_BASE) * t / THUMB_HALF;
+        if (t < THUMB_HALF * 2)
+            return THUMB_POP - (uint32_t)(THUMB_POP - THUMB_BASE) * (t - THUMB_HALF) / THUMB_HALF;
+        return THUMB_BASE;
     }
-    return g_anim.thumb_base;
+    return THUMB_BASE;
 }
 #endif // THUMB_CYCLING_ENABLE
 
@@ -248,16 +244,6 @@ static void boost_add(uint8_t led, uint16_t a) {
 #endif // HEATMAP_ENABLE || SPLASH_ENABLE
 
 bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
-    // envia g_anim para o slave uma vez no boot (o transporte serial já
-    // está ativo quando o primeiro frame RGB renderiza)
-    static bool anim_synced = false;
-    if (!anim_synced && is_keyboard_master()) {
-#ifdef VIA_CUSTOM_LIGHTING_ENABLE
-        transaction_rpc_send(RPC_ID_ANIM_SYNC, sizeof(g_anim), &g_anim);
-#endif
-        anim_synced = true;
-    }
-
     uint8_t held  = get_mods() | get_oneshot_mods();
     uint8_t layer = get_highest_layer(layer_state);
     uint32_t now = g_rgb_timer;
@@ -292,7 +278,7 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
 
     {
         uint32_t elapsed = now - decay_timer;
-        uint32_t steps  = elapsed / g_anim.heatmap_decay_ms;
+        uint32_t steps  = elapsed / HEATMAP_DECAY_MS;
         if (steps) {
             for (uint8_t i = 0; i < 58; i++) {
                 if (brightness[i] > steps)
@@ -346,7 +332,7 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
         }
         color_cur[i][0] = r; color_cur[i][1] = g; color_cur[i][2] = b;
         uint16_t a = (uint32_t)brightness[i] * 255 / HEATMAP_BRIGHTNESS_MAX;
-        if (a > g_anim.heatmap_brightness_cap) a = g_anim.heatmap_brightness_cap;
+        if (a > HEATMAP_BRIGHTNESS_CAP) a = HEATMAP_BRIGHTNESS_CAP;
         rgb_matrix_set_color(i, (uint16_t)r * a / 255,
                                 (uint16_t)g * a / 255,
                                 (uint16_t)b * a / 255);
@@ -358,7 +344,7 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
         if (thumb_cur < 0) thumb_pick_next(led_min, led_max);
         else {
             uint32_t t = now - thumb_start;
-            if (t >= g_anim.thumb_half * 2)
+            if (t >= THUMB_HALF * 2)
                 thumb_pick_next(led_min, led_max);
         }
         const uint8_t *lc = layer_colors[layer];
@@ -403,10 +389,10 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
         blend_start = now;
     } else if (tr != blend_tr || tg != blend_tg || tb != blend_tb) {
         uint32_t elapsed = now - blend_start;
-        if (elapsed < g_anim.mod_blend_ms) {
-            blend_fr = blend_fr + (uint16_t)(blend_tr - blend_fr) * elapsed / g_anim.mod_blend_ms;
-            blend_fg = blend_fg + (uint16_t)(blend_tg - blend_fg) * elapsed / g_anim.mod_blend_ms;
-            blend_fb = blend_fb + (uint16_t)(blend_tb - blend_fb) * elapsed / g_anim.mod_blend_ms;
+        if (elapsed < MOD_BLEND_MS) {
+            blend_fr = blend_fr + (uint16_t)(blend_tr - blend_fr) * elapsed / MOD_BLEND_MS;
+            blend_fg = blend_fg + (uint16_t)(blend_tg - blend_fg) * elapsed / MOD_BLEND_MS;
+            blend_fb = blend_fb + (uint16_t)(blend_tb - blend_fb) * elapsed / MOD_BLEND_MS;
         } else {
             blend_fr = blend_tr; blend_fg = blend_tg; blend_fb = blend_tb;
         }
@@ -418,12 +404,12 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
     if (mc > 0) {
         uint32_t elapsed = now - blend_start;
         uint8_t cr, cg, cb;
-        if (elapsed >= g_anim.mod_blend_ms) {
+        if (elapsed >= MOD_BLEND_MS) {
             cr = blend_tr; cg = blend_tg; cb = blend_tb;
         } else {
-            cr = blend_fr + (uint16_t)(blend_tr - blend_fr) * elapsed / g_anim.mod_blend_ms;
-            cg = blend_fg + (uint16_t)(blend_tg - blend_fg) * elapsed / g_anim.mod_blend_ms;
-            cb = blend_fb + (uint16_t)(blend_tb - blend_fb) * elapsed / g_anim.mod_blend_ms;
+            cr = blend_fr + (uint16_t)(blend_tr - blend_fr) * elapsed / MOD_BLEND_MS;
+            cg = blend_fg + (uint16_t)(blend_tg - blend_fg) * elapsed / MOD_BLEND_MS;
+            cb = blend_fb + (uint16_t)(blend_tb - blend_fb) * elapsed / MOD_BLEND_MS;
         }
         for (uint8_t i = led_min; i < led_max; i++) {
             uint8_t bits = kc_mod_bits(led_effective_keycode(i));
@@ -449,18 +435,18 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
         for (uint8_t k = led_min; k < led_max; k++) {
             if (!splash_time[k]) continue;
             uint32_t et = now - splash_time[k];
-            if (et >= g_anim.splash_ms) { splash_time[k] = 0; continue; }
+            if (et >= SPLASH_MS) { splash_time[k] = 0; continue; }
             int16_t dr = (int16_t)led_matrix[i][0] - (int16_t)led_matrix[k][0];
             int16_t dc = (int16_t)led_matrix[i][1] - (int16_t)led_matrix[k][1];
             if (dr < 0) dr = -dr;
             if (dc < 0) dc = -dc;
             int16_t dist = (dr > dc) ? dr + dc / 2 : dc + dr / 2;
-            int16_t wave = (int32_t)et * g_anim.splash_speed / 1000;
+            int16_t wave = (int32_t)et * SPLASH_SPEED / 1000;
             int16_t d = dist - wave;
-            if (d >= 0 && d < g_anim.splash_radius) {
+            if (d >= 0 && d < SPLASH_RADIUS) {
                 int16_t a = 64 - (int16_t)d * 16;
                 if (a <= 0) continue;
-                a = (int32_t)a * (int32_t)(g_anim.splash_ms - et) / g_anim.splash_ms;
+                a = (int32_t)a * (int32_t)(SPLASH_MS - et) / SPLASH_MS;
                 if (!a) continue;
                 HSV hsv = {splash_hue[k], 255, (uint8_t)a};
                 RGB rgb = hsv_to_rgb(hsv);
@@ -477,7 +463,7 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
 #if LOCK_BLINK_ENABLE
     {
         led_t led_state = host_keyboard_led_state();
-        bool blink_on = ((now / g_anim.lock_blink_period_ms) % 2) == 0;
+        bool blink_on = ((now / LOCK_BLINK_PERIOD_MS) % 2) == 0;
 
         if (led_state.caps_lock) {
             uint8_t led = CAPS_LOCK_BLINK_LED;
@@ -505,59 +491,3 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
 
     return false;
 }
-
-// ============================================================================
-// VIA custom value handler — expõe g_anim para o script host-side
-// ============================================================================
-// Protocolo (32-byte raw HID packet):
-//   data[0] = command_id (0x07 set, 0x08 get, 0x09 save)
-//   data[1] = channel_id (0x00 = id_custom_channel)
-//   data[2] = value_id  (anim_value_id)
-//   data[3+] = value_data (little-endian, 1-2 bytes)
-//
-// raw_hid_send é chamado automaticamente por via.c após o retorno.
-
-#ifdef VIA_CUSTOM_LIGHTING_ENABLE
-
-// slave-side RPC handler: recebe g_anim do master e aplica localmente
-static void anim_sync_slave_handler(uint8_t m2s_size, const void *m2s_buf,
-                                     uint8_t t2i_size, void *t2i_buf) {
-    if (m2s_size == sizeof(g_anim)) {
-        memcpy(&g_anim, m2s_buf, sizeof(g_anim));
-        eeconfig_update_kb_datablock(&g_anim, 0, sizeof(g_anim));
-    }
-}
-
-void keyboard_post_init_user(void) {
-    transaction_register_rpc(RPC_ID_ANIM_SYNC, anim_sync_slave_handler);
-}
-
-void raw_hid_receive_kb(uint8_t *data, uint8_t length) {
-    uint8_t command_id  = data[0];
-    uint8_t channel_id  = data[1];
-    uint8_t value_id    = data[2];
-    uint8_t *value_data = &data[3];
-
-    if (channel_id == id_custom_channel) {
-        switch (command_id) {
-            case id_custom_set_value:  // 0x07
-                anim_config_set(value_id, value_data);
-                // forward para o slave (master-only; slave ignora)
-                if (is_keyboard_master()) {
-                    transaction_rpc_send(RPC_ID_ANIM_SYNC, sizeof(g_anim), &g_anim);
-                }
-                break;
-            case id_custom_get_value:  // 0x08
-                anim_config_get(value_id, value_data);
-                break;
-            case id_custom_save:       // 0x09
-                // salvamento é per-field em anim_config_set
-                break;
-            default:
-                data[0] = id_unhandled; // 0xFF
-                break;
-        }
-    }
-}
-
-#endif // VIA_CUSTOM_LIGHTING_ENABLE

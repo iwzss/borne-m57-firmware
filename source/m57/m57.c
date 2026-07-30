@@ -158,10 +158,6 @@ void housekeeping_task_kb(void) {
 // comes without a cable). Bench before shortening; see todo.md.
 #include "usb_util.h"
 
-#ifdef VIA_CUSTOM_LIGHTING_ENABLE
-#    include "anim_eeprom.h"
-#endif
-
 bool is_keyboard_left_impl(void); // raw SPLIT_HAND_PIN read - safe pre-init
 
 bool is_keyboard_master_impl(void) {
@@ -180,26 +176,3 @@ bool is_keyboard_master_impl(void) {
     }
     return is_master;
 }
-
-// ============================================================================
-// EEPROM-backed animation config hooks (VIA custom values)
-// ============================================================================
-// keyboard_post_init_kb: carrega g_anim do EEPROM uma vez no boot.
-// eeconfig_init_kb:     escreve defaults no primeiro boot / reset de EEPROM.
-// ============================================================================
-
-#ifdef VIA_CUSTOM_LIGHTING_ENABLE
-
-void keyboard_post_init_kb(void) {
-    anim_config_load();
-    keyboard_post_init_user();
-}
-
-void eeconfig_init_kb(void) {
-    // EEPROM foi resetado (todos os bytes = 0xFF).
-    // anim_config_load detecta 0xFF e escreve os defaults de fábrica.
-    anim_config_load();
-    eeconfig_init_user();
-}
-
-#endif // VIA_CUSTOM_LIGHTING_ENABLE

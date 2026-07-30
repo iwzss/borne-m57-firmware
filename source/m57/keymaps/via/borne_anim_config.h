@@ -18,8 +18,6 @@
 
 #pragma once
 
-#include <stdint.h>
-
 // ============================================================================
 // 1. HEATMAP — acúmulo de calor por frequência de uso + ciclo de cores
 // ============================================================================
@@ -194,61 +192,3 @@
 #define SCROLL_LOCK_COLOR_R           0   // cor quando ativo (verde)
 #define SCROLL_LOCK_COLOR_G           255
 #define SCROLL_LOCK_COLOR_B           0
-
-// ============================================================================
-// 7. EEPROM-BACKED PARAMETERS — editáveis em runtime via VIA custom values
-// ============================================================================
-// Estes parâmetros podem ser lidos/escritos em runtime via script host-side
-// (scripts/anim-config.py) usando o protocolo VIA raw HID.
-//
-// Os #defines EXISTENTES (SPLASH_SPEED, THUMB_POP, HEATMAP_DECAY_MS, etc.)
-// agora funcionam como DEFAULTS DE FÁBRICA — usados no primeiro boot ou
-// após reset de EEPROM. Em operação normal, os valores vêm do struct g_anim
-// carregado do EEPROM no boot (anim_eeprom.c).
-//
-// Extensão: para adicionar um novo parâmetro:
-//   1. Adicione o campo no anim_config_t (respeite o alinhamento)
-//   2. Adicione um ID no enum anim_value_id
-//   3. Adicione o caso no switch do anim_config_set/get
-//   4. Troque o #define por g_anim.novo_campo no keymap.c
-//   5. Atualize o VALUE_MAP no scripts/anim-config.py
-//   6. Aumente VIA_EEPROM_CUSTOM_CONFIG_SIZE em config.h se necessário
-
-#define ANIM_CONFIG_MAGIC 0xA57D  // sentinela: detecta EEPROM virgem/corrompido (bump: +7 campos)
-
-typedef struct PACKED {
-    uint16_t magic;                 // offset  0-1: ANIM_CONFIG_MAGIC
-    // --- splash wave ---
-    uint8_t  splash_speed;          // offset  2:   velocidade de expansão (SPLASH_SPEED)
-    uint16_t splash_ms;             // offset  3-4: duração total da onda (SPLASH_MS)
-    uint8_t  splash_radius;         // offset  5:   espessura do anel (SPLASH_RADIUS)
-    // --- thumb cycling ---
-    uint8_t  thumb_pop;             // offset  6:   brilho de pico (THUMB_POP)
-    uint8_t  thumb_base;            // offset  7:   brilho base (THUMB_BASE)
-    uint16_t thumb_half;            // offset  8-9: meio-ciclo do pulso (THUMB_HALF)
-    // --- heatmap ---
-    uint16_t heatmap_decay_ms;      // offset 10-11: intervalo entre decrementos (HEATMAP_DECAY_MS)
-    uint8_t  heatmap_brightness_cap;// offset 12:   teto do alpha (HEATMAP_BRIGHTNESS_CAP)
-    // --- mod indicators ---
-    uint16_t mod_blend_ms;          // offset 13-14: transição de blend (MOD_BLEND_MS)
-    // --- lock blink ---
-    uint16_t lock_blink_period_ms;  // offset 15-16: meia-fase on/off (LOCK_BLINK_PERIOD_MS)
-    // --- espaço reservado ---
-    uint8_t  _reserved[15];         // offsets 17-31
-} anim_config_t;
-
-_Static_assert(sizeof(anim_config_t) == 32, "anim_config_t must be 32 bytes");
-
-// value_id enum — referenciado pelo script host-side e pelo firmware
-enum anim_value_id {
-    ANIM_ID_SPLASH_SPEED          = 0x01,  // uint8
-    ANIM_ID_SPLASH_MS             = 0x02,  // uint16
-    ANIM_ID_SPLASH_RADIUS         = 0x03,  // uint8
-    ANIM_ID_THUMB_POP             = 0x04,  // uint8
-    ANIM_ID_THUMB_BASE            = 0x05,  // uint8
-    ANIM_ID_THUMB_HALF            = 0x06,  // uint16
-    ANIM_ID_HEATMAP_DECAY_MS      = 0x07,  // uint16
-    ANIM_ID_HEATMAP_BRIGHTNESS_CAP = 0x08, // uint8
-    ANIM_ID_MOD_BLEND_MS          = 0x09,  // uint16
-    ANIM_ID_LOCK_BLINK_PERIOD_MS  = 0x0A,  // uint16
-};
