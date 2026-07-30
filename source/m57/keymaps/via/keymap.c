@@ -248,6 +248,16 @@ static void boost_add(uint8_t led, uint16_t a) {
 #endif // HEATMAP_ENABLE || SPLASH_ENABLE
 
 bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
+    // envia g_anim para o slave uma vez no boot (o transporte serial já
+    // está ativo quando o primeiro frame RGB renderiza)
+    static bool anim_synced = false;
+    if (!anim_synced && is_keyboard_master()) {
+#ifdef VIA_CUSTOM_LIGHTING_ENABLE
+        transaction_rpc_send(RPC_ID_ANIM_SYNC, sizeof(g_anim), &g_anim);
+#endif
+        anim_synced = true;
+    }
+
     uint8_t held  = get_mods() | get_oneshot_mods();
     uint8_t layer = get_highest_layer(layer_state);
     uint32_t now = g_rgb_timer;

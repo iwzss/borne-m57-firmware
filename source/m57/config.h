@@ -78,9 +78,12 @@
 #define SPLIT_LAYER_STATE_ENABLE
 #define SPLIT_HAND_PIN_LOW_IS_LEFT
 
-
 #define SPLIT_LED_STATE_ENABLE
 //#define VIA_HAS_BROKEN_KEYCODES
+
+// Espelha as linhas da matriz do master para o slave, permitindo que o slave
+// detecte keypresses do outro lado (necessário para heatmap e splash wave).
+#define SPLIT_TRANSPORT_MIRROR
 
 
 

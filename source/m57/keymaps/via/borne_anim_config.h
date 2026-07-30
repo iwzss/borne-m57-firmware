@@ -214,7 +214,7 @@
 //   5. Atualize o VALUE_MAP no scripts/anim-config.py
 //   6. Aumente VIA_EEPROM_CUSTOM_CONFIG_SIZE em config.h se necessário
 
-#define ANIM_CONFIG_MAGIC 0xA57C  // sentinela: detecta EEPROM virgem/corrompido
+#define ANIM_CONFIG_MAGIC 0xA57D  // sentinela: detecta EEPROM virgem/corrompido (bump: +7 campos)
 
 typedef struct PACKED {
     uint16_t magic;                 // offset  0-1: ANIM_CONFIG_MAGIC
