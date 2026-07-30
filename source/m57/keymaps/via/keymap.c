@@ -4,6 +4,7 @@
 
 #include "hal_pal.h"
 #include "borne_anim_config.h"
+#include "anim_eeprom.h"
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   [0] = LAYOUT(
    //,-------------------------------------------------------.     ,-------------------------------------------------------------.
@@ -225,9 +226,9 @@ static uint8_t thumb_brightness(uint8_t led, uint8_t layer) {
     if (led == thumb_cur) {
         uint32_t t = g_rgb_timer - thumb_start;
         if (t < THUMB_HALF)
-            return THUMB_BASE + (uint32_t)(THUMB_POP - THUMB_BASE) * t / THUMB_HALF;
+            return THUMB_BASE + (uint32_t)(g_anim.thumb_pop - THUMB_BASE) * t / THUMB_HALF;
         if (t < THUMB_HALF * 2)
-            return THUMB_POP - (uint32_t)(THUMB_POP - THUMB_BASE) * (t - THUMB_HALF) / THUMB_HALF;
+            return g_anim.thumb_pop - (uint32_t)(g_anim.thumb_pop - THUMB_BASE) * (t - THUMB_HALF) / THUMB_HALF;
         return THUMB_BASE;
     }
     return THUMB_BASE;
@@ -278,7 +279,7 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
 
     {
         uint32_t elapsed = now - decay_timer;
-        uint32_t steps  = elapsed / HEATMAP_DECAY_MS;
+        uint32_t steps  = elapsed / g_anim.heatmap_decay_ms;
         if (steps) {
             for (uint8_t i = 0; i < 58; i++) {
                 if (brightness[i] > steps)
@@ -441,7 +442,7 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
             if (dr < 0) dr = -dr;
             if (dc < 0) dc = -dc;
             int16_t dist = (dr > dc) ? dr + dc / 2 : dc + dr / 2;
-            int16_t wave = (int32_t)et * SPLASH_SPEED / 1000;
+            int16_t wave = (int32_t)et * g_anim.splash_speed / 1000;
             int16_t d = dist - wave;
             if (d >= 0 && d < SPLASH_RADIUS) {
                 int16_t a = 64 - (int16_t)d * 16;
@@ -492,3 +493,41 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
     return false;
 }
 
+// ============================================================================
+// VIA custom value handler — expõe g_anim para o script host-side
+// ============================================================================
+// Protocolo (32-byte raw HID packet):
+//   data[0] = command_id (0x07 set, 0x08 get, 0x09 save)
+//   data[1] = channel_id (0x00 = id_custom_channel)
+//   data[2] = value_id  (anim_value_id)
+//   data[3+] = value_data (little-endian, 1-2 bytes)
+//
+// raw_hid_send é chamado automaticamente por via.c após o retorno.
+
+#ifdef VIA_CUSTOM_LIGHTING_ENABLE
+
+void raw_hid_receive_kb(uint8_t *data, uint8_t length) {
+    uint8_t command_id  = data[0];
+    uint8_t channel_id  = data[1];
+    uint8_t value_id    = data[2];
+    uint8_t *value_data = &data[3];
+
+    if (channel_id == id_custom_channel) {
+        switch (command_id) {
+            case id_custom_set_value:  // 0x07
+                anim_config_set(value_id, value_data);
+                break;
+            case id_custom_get_value:  // 0x08
+                anim_config_get(value_id, value_data);
+                break;
+            case id_custom_save:       // 0x09
+                // salvamento é per-field em anim_config_set
+                break;
+            default:
+                data[0] = id_unhandled; // 0xFF
+                break;
+        }
+    }
+}
+
+#endif // VIA_CUSTOM_LIGHTING_ENABLE

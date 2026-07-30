@@ -18,3 +18,6 @@ NKRO_ENABLE = yes
 # qmk rebase). if build fails with "unknown CHORDAL_HOLD", drop this and rely
 # on HOLD_ON_OTHER_KEY_PRESS only - it's worse but works on older trees.
 CHORDAL_HOLD = yes
+
+# EEPROM-backed animation params (VIA custom values via raw HID)
+SRC += anim_eeprom.c

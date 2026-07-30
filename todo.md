@@ -159,6 +159,47 @@ fases sugeridas:
 
 depende de: raw HID não é necessário — o Vial usa o protocolo VIA padrão (RAW_USAGE_ID) que já está habilitado. a infra de EEPROM (`wear_leveling`) também já está ativa.
 
+### feature: VIA Custom Values + script host-side (linha de comando)
+
+alternativa mais prática e imediata ao Vial GUI: expor os parâmetros de animação via `via_custom_value_command_kb()` no firmware (slots EEPROM com `eeconfig_update_*`), sem GUI — um script Python no host que fala raw HID direto com o teclado:
+
+```
+./scripts/anim-config.py set splash_speed 8
+./scripts/anim-config.py get splash_speed
+# → 8
+```
+
+vantagens sobre o Vial GUI:
+- **zero dependência do Vial desktop.** o script usa raw HID (mesmo protocolo do VIA) — qualquer OS com Python + hidapi funciona
+- **sem limitação de QMK settings IDs.** o namespace de custom values é uint8, cabe até 256 parâmetros
+- **payload binário simples.** 3 bytes de envelope VIA (command, channel, value_id) + 1-4 bytes de valor. sem parsing de JSON
+- **scriptável.** dá pra salvar/restaurar presets, integrar com dotfiles, hook pós-pywal, etc.
+- **EEPROM é o mesmo.** o firmware usa os mesmos slots EEPROM em ambos os casos — trocar de script pra Vial depois é só registrar os QMK settings IDs
+
+desvantagem: sem GUI visual. mas o script pode listar todos os parâmetros com `anim-config.py list`.
+
+o que implementar no firmware:
+1. alocar bloco EEPROM custom (ex: 32 bytes no fim do espaço lógico, endereço `ANIM_CONFIG_EEPROM_BASE`)
+2. `via_custom_value_command_kb()` — handler que recebe `command_id` + `channel_id` + `value_id` + data e lê/escreve no bloco
+3. `keyboard_post_init_kb()` — carrega bloco EEPROM → variáveis `static` em RAM (read-once-at-boot, fallback pros defaults do `borne_anim_config.h` se EEPROM virgem)
+4. hot path inalterado — animações leem as variáveis RAM, não o EEPROM
+
+o que implementar no script host:
+1. enumeração de dispositivos VIA raw HID (`usage_page=0xFF60, usage=0x61`)
+2. `get_param(value_id)` → envia command `id_custom_get_value`, lê resposta
+3. `set_param(value_id, val)` → envia command `id_custom_set_value`
+4. `list` → mapeia value_id → nome humano (mesma tabela do firmware)
+5. `save` / `load` → dump/restore de todos os parâmetros pra arquivo JSON
+
+protocolo raw HID (32-byte packets):
+```
+byte 0:   command_id  (0x02 = id_custom_set_value, 0x03 = id_custom_get_value)
+byte 1:   channel_id  (0x00 = id_custom_channel)  
+byte 2:   value_id    (qual parâmetro: 0x00 = splash_speed, 0x01 = splash_radius, etc.)
+byte 3-4: value       (uint16 little-endian, só no set)
+bytes 5-31: padding (0x00)
+```
+
 ### feature: reactive lighting for macros, combos, and system events
 
 iluminação que reage a eventos específicos além do keypress normal:

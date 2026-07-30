@@ -16,3 +16,8 @@
 
 #define VIAL_UNLOCK_COMBO_ROWS { 0, 0 }
 #define VIAL_UNLOCK_COMBO_COLS { 0, 1 }
+
+// Habilita VIA custom values (command 0x07/0x08/0x09 no canal 0).
+// Usado pelo scripts/anim-config.py para editar parâmetros de animação
+// em runtime sem rebuildar o firmware.
+#define VIA_CUSTOM_LIGHTING_ENABLE

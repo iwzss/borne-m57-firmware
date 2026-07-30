@@ -18,6 +18,8 @@
 
 #pragma once
 
+#include <stdint.h>
+
 // ============================================================================
 // 1. HEATMAP — acúmulo de calor por frequência de uso + ciclo de cores
 // ============================================================================
@@ -192,3 +194,42 @@
 #define SCROLL_LOCK_COLOR_R           0   // cor quando ativo (verde)
 #define SCROLL_LOCK_COLOR_G           255
 #define SCROLL_LOCK_COLOR_B           0
+
+// ============================================================================
+// 7. EEPROM-BACKED PARAMETERS — editáveis em runtime via VIA custom values
+// ============================================================================
+// Estes parâmetros podem ser lidos/escritos em runtime via script host-side
+// (scripts/anim-config.py) usando o protocolo VIA raw HID.
+//
+// Os #defines EXISTENTES (SPLASH_SPEED, THUMB_POP, HEATMAP_DECAY_MS, etc.)
+// agora funcionam como DEFAULTS DE FÁBRICA — usados no primeiro boot ou
+// após reset de EEPROM. Em operação normal, os valores vêm do struct g_anim
+// carregado do EEPROM no boot (anim_eeprom.c).
+//
+// Extensão: para adicionar um novo parâmetro:
+//   1. Adicione o campo no anim_config_t (respeite o alinhamento)
+//   2. Adicione um ID no enum anim_value_id
+//   3. Adicione o caso no switch do anim_config_set/get
+//   4. Troque o #define por g_anim.novo_campo no keymap.c
+//   5. Atualize o VALUE_MAP no scripts/anim-config.py
+//   6. Aumente VIA_EEPROM_CUSTOM_CONFIG_SIZE em config.h se necessário
+
+typedef struct PACKED {
+    // --- splash wave ---
+    uint8_t  splash_speed;       // offset 0: velocidade de expansão (default SPLASH_SPEED)
+    // --- thumb cycling ---
+    uint8_t  thumb_pop;          // offset 1: brilho de pico do pulso (default THUMB_POP)
+    // --- heatmap ---
+    uint16_t heatmap_decay_ms;   // offset 2-3: intervalo entre decrementos (default HEATMAP_DECAY_MS)
+    // --- espaço reservado para futuros parâmetros ---
+    uint8_t  _reserved[28];      // offsets 4-31
+} anim_config_t;
+
+_Static_assert(sizeof(anim_config_t) == 32, "anim_config_t must be 32 bytes");
+
+// value_id enum — referenciado pelo script host-side e pelo firmware
+enum anim_value_id {
+    ANIM_ID_SPLASH_SPEED     = 0x00,  // uint8
+    ANIM_ID_THUMB_POP        = 0x01,  // uint8
+    ANIM_ID_HEATMAP_DECAY_MS = 0x02,  // uint16
+};

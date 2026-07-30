@@ -102,6 +102,8 @@
 #define WEAR_LEVELING_LOGICAL_SIZE 4096
 #define WEAR_LEVELING_BACKING_SIZE (WEAR_LEVELING_LOGICAL_SIZE * 2)
 #define DYNAMIC_KEYMAP_EEPROM_MAX_ADDR 4095
+#define VIA_EEPROM_CUSTOM_CONFIG_SIZE 32  // borne_anim_config.h: anim_config_t (runtime-editable params)
+#define EECONFIG_KB_DATA_SIZE 32          // kb datablock = anim_config_t (eeconfig_read_kb_datablock)
 
 /* disable these deprecated features by default */
 //#define NO_ACTION_MACRO
