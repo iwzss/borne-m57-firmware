@@ -21,3 +21,7 @@
 // Usado pelo scripts/anim-config.py para editar parâmetros de animação
 // em runtime sem rebuildar o firmware.
 #define VIA_CUSTOM_LIGHTING_ENABLE
+
+// Split RPC: sincroniza g_anim do master para o slave após cada VIA set.
+// O handler no slave aplica o struct recebido + persiste no EEPROM local.
+#define SPLIT_TRANSACTION_IDS_USER RPC_ID_ANIM_SYNC

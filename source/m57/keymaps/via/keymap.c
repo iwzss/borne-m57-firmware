@@ -5,6 +5,9 @@
 #include "hal_pal.h"
 #include "borne_anim_config.h"
 #include "anim_eeprom.h"
+#ifdef VIA_CUSTOM_LIGHTING_ENABLE
+#    include "transactions.h"
+#endif
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   [0] = LAYOUT(
    //,-------------------------------------------------------.     ,-------------------------------------------------------------.
@@ -506,6 +509,19 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
 
 #ifdef VIA_CUSTOM_LIGHTING_ENABLE
 
+// slave-side RPC handler: recebe g_anim do master e aplica localmente
+static void anim_sync_slave_handler(uint8_t m2s_size, const void *m2s_buf,
+                                     uint8_t t2i_size, void *t2i_buf) {
+    if (m2s_size == sizeof(g_anim)) {
+        memcpy(&g_anim, m2s_buf, sizeof(g_anim));
+        eeconfig_update_kb_datablock(&g_anim, 0, sizeof(g_anim));
+    }
+}
+
+void keyboard_post_init_user(void) {
+    transaction_register_rpc(RPC_ID_ANIM_SYNC, anim_sync_slave_handler);
+}
+
 void raw_hid_receive_kb(uint8_t *data, uint8_t length) {
     uint8_t command_id  = data[0];
     uint8_t channel_id  = data[1];
@@ -516,6 +532,10 @@ void raw_hid_receive_kb(uint8_t *data, uint8_t length) {
         switch (command_id) {
             case id_custom_set_value:  // 0x07
                 anim_config_set(value_id, value_data);
+                // forward para o slave (master-only; slave ignora)
+                if (is_keyboard_master()) {
+                    transaction_rpc_send(RPC_ID_ANIM_SYNC, sizeof(g_anim), &g_anim);
+                }
                 break;
             case id_custom_get_value:  // 0x08
                 anim_config_get(value_id, value_data);
