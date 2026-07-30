@@ -104,3 +104,87 @@ fix paths in order of effort:
 2. **fix the hardware.** put a multimeter on MCU pin C1 of the LEFT pcb when powered - should read 0V to GND. if it reads ~3.3V, the trace from C1 to GND (or the L / "left" jumper pad on the back of the pcb) is broken. resolder the bridge.
 
 option 1 is the right call - one config change, two flashes, no soldering.
+
+### feature: centralized animation config pattern
+
+todas as features de animação LED devem expor seus parâmetros como variáveis fáceis de encontrar e editar, idealmente num único ponto de configuração por sistema. hoje há dois lugares separados:
+
+1. **pipeline TOML** (`borne_status.toml` `[anim]` + `[colors]` + `[mod_blend]`) — já é o lugar certo para os parâmetros do codegen. manter e expandir.
+2. **efeitos reativos** (`keymap.c` `rgb_matrix_indicators_advanced_user`) — os `#define` de timing/cor estão hardcoded soltos no meio do arquivo (~linhas 138-180).
+
+ação: extrair os `#define` do `keymap.c` para um bloco claramente demarcado no topo do arquivo ou num header separado (`borne_anim_config.h`). registrar o padrão: toda feature nova de animação deve expor seus parâmetros como variáveis documentadas, sem constantes mágicas espalhadas.
+
+decisões pendentes:
+- header separado ou bloco no topo do `keymap.c`? header é mais limpo mas adiciona um arquivo; bloco no topo é mais simples mas o `keymap.c` já está grande.
+- os parâmetros do `[anim]` do TOML e os `#define` do C deveriam compartilhar nomes? hoje são independentes — unificar traria consistência mas exigiria mudança no generator.
+
+### feature: caps/num/scroll lock LED indicators
+
+caps lock (LED 42) e num lock (LED 35) já funcionam via overrides TOML com gates `caps_lock_on` / `num_lock_on`. scroll lock (LED 54) está quebrado — linux/wayland nunca reporta o estado do host (ver bug abaixo).
+
+próximo passo: implementar o firmware-side toggle pro scroll lock (user keycode que flips um flag global, gate `user_flag_0` no TOML, ~10 linhas de plumbing). isso resolve o bug do scroll lock sem depender do OS e serve como padrão para futuros indicadores binários.
+
+aplicar o padrão do item 1: o user flag e o LED alvo devem ser variáveis configuráveis, não hardcoded.
+
+### feature: reactive lighting for macros, combos, and system events
+
+iluminação que reage a eventos específicos além do keypress normal:
+
+- **macros**: hook em `process_record_user` — quando uma macro Vial (M0-M31) dispara, flash curto (ex: 200ms) no LED da tecla ou em LEDs designados. cor: magenta (já associada a macros no autocolor).
+- **combos**: hook no sistema de combos do QMK (`process_combo_event`) — efeito visual de confirmação quando um combo é ativado.
+- **eventos de sistema**: layer ativada/desativada (flash breve nos thumbs), boot completo (arco-íris rápido), USB suspenso/retomado (fade out/in).
+
+reutilizar o sistema de splash wave existente como base, adicionando parâmetros de cor/duração customizáveis (padrão do item 1).
+
+decisões pendentes:
+- quais combos disparam efeito? todos ou só os definidos pelo usuário?
+- flash nos thumbs na troca de layer pode conflitar com o thumb cycling atual.
+
+### feature: SoundDevice — dynamic HUE from system audio
+
+mudança de HUE dinâmica baseada no áudio do sistema. arquitetura em 3 partes:
+
+1. **daemon host-side** (Python): captura áudio do sistema (PipeWire/PulseAudio), extrai frequência dominante (FFT) e amplitude RMS, envia tuple `(freq_hue, amplitude)` para o keyboard.
+2. **protocolo raw HID**: comunicação host→keyboard. QMK já suporta `RAW_ENABLE` — habilitar no `rules.mk` e implementar `raw_hid_receive` no `keymap.c`.
+3. **efeito firmware**: modo de animação que mapeia frequência→HUE (roda de cores), amplitude→brightness/saturation. ativável/desativável por keycode ou camada.
+
+parâmetros customizáveis (padrão item 1): sensibilidade de amplitude, faixa de HUE (min/max), smoothing temporal, modo de mistura com o autocolor existente.
+
+complexidade: alta. fases sugeridas:
+- (a) habilitar raw HID e validar comunicação host→keyboard com payload dummy
+- (b) daemon host mínimo que envia amplitude estática
+- (c) FFT + mapeamento HUE completo
+
+### feature: DateTime — dynamic brightness from system time
+
+brilho do LED ajustado dinamicamente baseado na hora do sistema:
+
+- host envia timestamp (epoch) periodicamente via raw HID
+- firmware ajusta `rgb_matrix_config.hsv.v` com interpolação suave:
+  - 06h-18h: 100% do brilho configurado pelo usuário
+  - 18h-22h: rampa descendente (100% → brilho noturno)
+  - 22h-06h: brilho noturno reduzido (ex: 30%)
+- transições graduais (minutos, não saltos) para não piscar
+- **override manual**: se o usuário ajustar brilho via Vial/keycode, respeitar o valor manual por N minutos (ex: 15) antes de voltar ao automático
+
+parâmetros customizáveis (padrão item 1): horários de transição, brilho mínimo noturno, curva de interpolação, timeout do override manual.
+
+complexidade: média. raw HID é o mesmo do item 4 (compartilham infra). o efeito é simples — ajuste de V global, sem mexer em LEDs individuais.
+
+### feature: Pywal integration — system theme colors on the keyboard
+
+cores dinâmicas do esquema do sistema (pywal/wal) refletidas no firmware:
+
+- host (hook pós-pywal ou script standalone) envia paleta de 16 cores para o keyboard via raw HID
+- firmware armazena em EEPROM (persiste entre reboots) ou RAM (volátil)
+- as cores nomeadas do `[colors]` do TOML (white, yellow, green, blue, red, pink, cyan, grey) são substituídas pelas cores correspondentes do pywal
+- alternativa mais simples (fase 1): enviar apenas uma cor de destaque (accent) e derivar as demais por hue shift
+
+parâmetros customizáveis (padrão item 1): quais slots de cor o pywal controla (bitmask), fallback para cores padrão, atualização automática vs manual.
+
+complexidade: média-alta. depende de raw HID (compartilha com itens 4 e 5), EEPROM para persistência, e integração com o sistema de cores do pipeline TOML.
+
+fases sugeridas:
+- (a) raw HID + paleta em RAM (volátil, some no reboot) — valida o conceito
+- (b) EEPROM + persistência
+- (c) integração com o codegen (substituir `[colors]` do TOML dinamicamente)
