@@ -105,18 +105,13 @@ fix paths in order of effort:
 
 option 1 is the right call - one config change, two flashes, no soldering.
 
-### feature: centralized animation config pattern
+### feature: centralized animation config pattern [shipped, commit `946ab8f`]
 
-todas as features de animação LED devem expor seus parâmetros como variáveis fáceis de encontrar e editar, idealmente num único ponto de configuração por sistema. hoje há dois lugares separados:
+`source/m57/keymaps/via/borne_anim_config.h` é o ponto único de configuração manual para TODOS os parâmetros firmware-side de animação — heatmap, splash wave, modifier indicators, thumb cycling, e placeholders para features futuras. cada seção tem toggle `*_ENABLE` on/off e parâmetros documentados com valores padrão. o `keymap.c` inclui o header e usa `#if` guards por feature.
 
-1. **pipeline TOML** (`borne_status.toml` `[anim]` + `[colors]` + `[mod_blend]`) — já é o lugar certo para os parâmetros do codegen. manter e expandir.
-2. **efeitos reativos** (`keymap.c` `rgb_matrix_indicators_advanced_user`) — os `#define` de timing/cor estão hardcoded soltos no meio do arquivo (~linhas 138-180).
-
-ação: extrair os `#define` do `keymap.c` para um bloco claramente demarcado no topo do arquivo ou num header separado (`borne_anim_config.h`). registrar o padrão: toda feature nova de animação deve expor seus parâmetros como variáveis documentadas, sem constantes mágicas espalhadas.
-
-decisões pendentes:
-- header separado ou bloco no topo do `keymap.c`? header é mais limpo mas adiciona um arquivo; bloco no topo é mais simples mas o `keymap.c` já está grande.
-- os parâmetros do `[anim]` do TOML e os `#define` do C deveriam compartilhar nomes? hoje são independentes — unificar traria consistência mas exigiria mudança no generator.
+decisões tomadas:
+- **header separado** (`borne_anim_config.h`). adiciona um arquivo mas mantém o `keymap.c` focado na lógica, não em constantes.
+- **nomes independentes** entre TOML (`[anim]`) e C (`#define`). unificar exigiria mudança no generator sem ganho claro — os namespaces já sinalizam o escopo (TOML = codegen, C = runtime).
 
 ### feature: caps/num/scroll lock LED indicators
 
