@@ -276,11 +276,18 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
         }
     }
 
-    if (now - decay_timer >= HEATMAP_DECAY_MS) {
-        for (uint8_t i = 0; i < 58; i++) {
-            if (brightness[i]) brightness[i]--;
+    {
+        uint32_t elapsed = now - decay_timer;
+        uint32_t steps  = elapsed / HEATMAP_DECAY_MS;
+        if (steps) {
+            for (uint8_t i = 0; i < 58; i++) {
+                if (brightness[i] > steps)
+                    brightness[i] -= steps;
+                else
+                    brightness[i] = 0;
+            }
+            decay_timer = now;
         }
-        decay_timer = now;
     }
 #endif // HEATMAP_ENABLE || SPLASH_ENABLE
 
