@@ -217,22 +217,38 @@
 #define ANIM_CONFIG_MAGIC 0xA57C  // sentinela: detecta EEPROM virgem/corrompido
 
 typedef struct PACKED {
-    uint16_t magic;              // offset 0-1: ANIM_CONFIG_MAGIC — detecção de dados válidos
+    uint16_t magic;                 // offset  0-1: ANIM_CONFIG_MAGIC
     // --- splash wave ---
-    uint8_t  splash_speed;       // offset 2: velocidade de expansão (default SPLASH_SPEED)
+    uint8_t  splash_speed;          // offset  2:   velocidade de expansão (SPLASH_SPEED)
+    uint16_t splash_ms;             // offset  3-4: duração total da onda (SPLASH_MS)
+    uint8_t  splash_radius;         // offset  5:   espessura do anel (SPLASH_RADIUS)
     // --- thumb cycling ---
-    uint8_t  thumb_pop;          // offset 3: brilho de pico do pulso (default THUMB_POP)
+    uint8_t  thumb_pop;             // offset  6:   brilho de pico (THUMB_POP)
+    uint8_t  thumb_base;            // offset  7:   brilho base (THUMB_BASE)
+    uint16_t thumb_half;            // offset  8-9: meio-ciclo do pulso (THUMB_HALF)
     // --- heatmap ---
-    uint16_t heatmap_decay_ms;   // offset 4-5: intervalo entre decrementos (default HEATMAP_DECAY_MS)
-    // --- espaço reservado para futuros parâmetros ---
-    uint8_t  _reserved[26];      // offsets 6-31
+    uint16_t heatmap_decay_ms;      // offset 10-11: intervalo entre decrementos (HEATMAP_DECAY_MS)
+    uint8_t  heatmap_brightness_cap;// offset 12:   teto do alpha (HEATMAP_BRIGHTNESS_CAP)
+    // --- mod indicators ---
+    uint16_t mod_blend_ms;          // offset 13-14: transição de blend (MOD_BLEND_MS)
+    // --- lock blink ---
+    uint16_t lock_blink_period_ms;  // offset 15-16: meia-fase on/off (LOCK_BLINK_PERIOD_MS)
+    // --- espaço reservado ---
+    uint8_t  _reserved[15];         // offsets 17-31
 } anim_config_t;
 
 _Static_assert(sizeof(anim_config_t) == 32, "anim_config_t must be 32 bytes");
 
 // value_id enum — referenciado pelo script host-side e pelo firmware
 enum anim_value_id {
-    ANIM_ID_SPLASH_SPEED     = 0x01,  // uint8
-    ANIM_ID_THUMB_POP        = 0x02,  // uint8
-    ANIM_ID_HEATMAP_DECAY_MS = 0x03,  // uint16
+    ANIM_ID_SPLASH_SPEED          = 0x01,  // uint8
+    ANIM_ID_SPLASH_MS             = 0x02,  // uint16
+    ANIM_ID_SPLASH_RADIUS         = 0x03,  // uint8
+    ANIM_ID_THUMB_POP             = 0x04,  // uint8
+    ANIM_ID_THUMB_BASE            = 0x05,  // uint8
+    ANIM_ID_THUMB_HALF            = 0x06,  // uint16
+    ANIM_ID_HEATMAP_DECAY_MS      = 0x07,  // uint16
+    ANIM_ID_HEATMAP_BRIGHTNESS_CAP = 0x08, // uint8
+    ANIM_ID_MOD_BLEND_MS          = 0x09,  // uint16
+    ANIM_ID_LOCK_BLINK_PERIOD_MS  = 0x0A,  // uint16
 };

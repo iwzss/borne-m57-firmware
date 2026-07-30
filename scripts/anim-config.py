@@ -32,9 +32,16 @@ PACKET_SIZE   = 32
 # === mapeamento value_id → (nome, struct.fmt, size_bytes) ===
 # Deve bater com o enum anim_value_id em borne_anim_config.h
 VALUE_MAP = {
-    0x01: ("splash_speed",      'B', 1),  # uint8
-    0x02: ("thumb_pop",         'B', 1),  # uint8
-    0x03: ("heatmap_decay_ms",  'H', 2),  # uint16
+    0x01: ("splash_speed",           'B', 1),  # uint8
+    0x02: ("splash_ms",              'H', 2),  # uint16
+    0x03: ("splash_radius",          'B', 1),  # uint8
+    0x04: ("thumb_pop",              'B', 1),  # uint8
+    0x05: ("thumb_base",             'B', 1),  # uint8
+    0x06: ("thumb_half",             'H', 2),  # uint16
+    0x07: ("heatmap_decay_ms",       'H', 2),  # uint16
+    0x08: ("heatmap_brightness_cap", 'B', 1),  # uint8
+    0x09: ("mod_blend_ms",           'H', 2),  # uint16
+    0x0A: ("lock_blink_period_ms",   'H', 2),  # uint16
 }
 
 NAME_TO_ID = {v[0]: k for k, v in VALUE_MAP.items()}

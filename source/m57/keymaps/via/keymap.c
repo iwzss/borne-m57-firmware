@@ -221,20 +221,20 @@ static void thumb_pick_next(uint8_t led_min, uint8_t led_max) {
             break;
         }
     }
-    thumb_start = g_rgb_timer - (THUMB_HALF / 8);
+    thumb_start = g_rgb_timer - (g_anim.thumb_half / 8);
 }
 
 static uint8_t thumb_brightness(uint8_t led, uint8_t layer) {
     if (layer == 0 || thumb_cur < 0) return 0;
     if (led == thumb_cur) {
         uint32_t t = g_rgb_timer - thumb_start;
-        if (t < THUMB_HALF)
-            return THUMB_BASE + (uint32_t)(g_anim.thumb_pop - THUMB_BASE) * t / THUMB_HALF;
-        if (t < THUMB_HALF * 2)
-            return g_anim.thumb_pop - (uint32_t)(g_anim.thumb_pop - THUMB_BASE) * (t - THUMB_HALF) / THUMB_HALF;
-        return THUMB_BASE;
+        if (t < g_anim.thumb_half)
+            return g_anim.thumb_base + (uint32_t)(g_anim.thumb_pop - g_anim.thumb_base) * t / g_anim.thumb_half;
+        if (t < g_anim.thumb_half * 2)
+            return g_anim.thumb_pop - (uint32_t)(g_anim.thumb_pop - g_anim.thumb_base) * (t - g_anim.thumb_half) / g_anim.thumb_half;
+        return g_anim.thumb_base;
     }
-    return THUMB_BASE;
+    return g_anim.thumb_base;
 }
 #endif // THUMB_CYCLING_ENABLE
 
@@ -336,7 +336,7 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
         }
         color_cur[i][0] = r; color_cur[i][1] = g; color_cur[i][2] = b;
         uint16_t a = (uint32_t)brightness[i] * 255 / HEATMAP_BRIGHTNESS_MAX;
-        if (a > HEATMAP_BRIGHTNESS_CAP) a = HEATMAP_BRIGHTNESS_CAP;
+        if (a > g_anim.heatmap_brightness_cap) a = g_anim.heatmap_brightness_cap;
         rgb_matrix_set_color(i, (uint16_t)r * a / 255,
                                 (uint16_t)g * a / 255,
                                 (uint16_t)b * a / 255);
@@ -348,7 +348,7 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
         if (thumb_cur < 0) thumb_pick_next(led_min, led_max);
         else {
             uint32_t t = now - thumb_start;
-            if (t >= THUMB_HALF * 2)
+            if (t >= g_anim.thumb_half * 2)
                 thumb_pick_next(led_min, led_max);
         }
         const uint8_t *lc = layer_colors[layer];
@@ -393,10 +393,10 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
         blend_start = now;
     } else if (tr != blend_tr || tg != blend_tg || tb != blend_tb) {
         uint32_t elapsed = now - blend_start;
-        if (elapsed < MOD_BLEND_MS) {
-            blend_fr = blend_fr + (uint16_t)(blend_tr - blend_fr) * elapsed / MOD_BLEND_MS;
-            blend_fg = blend_fg + (uint16_t)(blend_tg - blend_fg) * elapsed / MOD_BLEND_MS;
-            blend_fb = blend_fb + (uint16_t)(blend_tb - blend_fb) * elapsed / MOD_BLEND_MS;
+        if (elapsed < g_anim.mod_blend_ms) {
+            blend_fr = blend_fr + (uint16_t)(blend_tr - blend_fr) * elapsed / g_anim.mod_blend_ms;
+            blend_fg = blend_fg + (uint16_t)(blend_tg - blend_fg) * elapsed / g_anim.mod_blend_ms;
+            blend_fb = blend_fb + (uint16_t)(blend_tb - blend_fb) * elapsed / g_anim.mod_blend_ms;
         } else {
             blend_fr = blend_tr; blend_fg = blend_tg; blend_fb = blend_tb;
         }
@@ -408,12 +408,12 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
     if (mc > 0) {
         uint32_t elapsed = now - blend_start;
         uint8_t cr, cg, cb;
-        if (elapsed >= MOD_BLEND_MS) {
+        if (elapsed >= g_anim.mod_blend_ms) {
             cr = blend_tr; cg = blend_tg; cb = blend_tb;
         } else {
-            cr = blend_fr + (uint16_t)(blend_tr - blend_fr) * elapsed / MOD_BLEND_MS;
-            cg = blend_fg + (uint16_t)(blend_tg - blend_fg) * elapsed / MOD_BLEND_MS;
-            cb = blend_fb + (uint16_t)(blend_tb - blend_fb) * elapsed / MOD_BLEND_MS;
+            cr = blend_fr + (uint16_t)(blend_tr - blend_fr) * elapsed / g_anim.mod_blend_ms;
+            cg = blend_fg + (uint16_t)(blend_tg - blend_fg) * elapsed / g_anim.mod_blend_ms;
+            cb = blend_fb + (uint16_t)(blend_tb - blend_fb) * elapsed / g_anim.mod_blend_ms;
         }
         for (uint8_t i = led_min; i < led_max; i++) {
             uint8_t bits = kc_mod_bits(led_effective_keycode(i));
@@ -439,7 +439,7 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
         for (uint8_t k = led_min; k < led_max; k++) {
             if (!splash_time[k]) continue;
             uint32_t et = now - splash_time[k];
-            if (et >= SPLASH_MS) { splash_time[k] = 0; continue; }
+            if (et >= g_anim.splash_ms) { splash_time[k] = 0; continue; }
             int16_t dr = (int16_t)led_matrix[i][0] - (int16_t)led_matrix[k][0];
             int16_t dc = (int16_t)led_matrix[i][1] - (int16_t)led_matrix[k][1];
             if (dr < 0) dr = -dr;
@@ -447,10 +447,10 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
             int16_t dist = (dr > dc) ? dr + dc / 2 : dc + dr / 2;
             int16_t wave = (int32_t)et * g_anim.splash_speed / 1000;
             int16_t d = dist - wave;
-            if (d >= 0 && d < SPLASH_RADIUS) {
+            if (d >= 0 && d < g_anim.splash_radius) {
                 int16_t a = 64 - (int16_t)d * 16;
                 if (a <= 0) continue;
-                a = (int32_t)a * (int32_t)(SPLASH_MS - et) / SPLASH_MS;
+                a = (int32_t)a * (int32_t)(g_anim.splash_ms - et) / g_anim.splash_ms;
                 if (!a) continue;
                 HSV hsv = {splash_hue[k], 255, (uint8_t)a};
                 RGB rgb = hsv_to_rgb(hsv);
@@ -467,7 +467,7 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
 #if LOCK_BLINK_ENABLE
     {
         led_t led_state = host_keyboard_led_state();
-        bool blink_on = ((now / LOCK_BLINK_PERIOD_MS) % 2) == 0;
+        bool blink_on = ((now / g_anim.lock_blink_period_ms) % 2) == 0;
 
         if (led_state.caps_lock) {
             uint8_t led = CAPS_LOCK_BLINK_LED;
