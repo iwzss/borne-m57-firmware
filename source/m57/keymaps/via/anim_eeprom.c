@@ -20,6 +20,7 @@ anim_config_t g_anim;
 // ============================================================================
 
 static const anim_config_t ANIM_DEFAULTS = {
+    .magic            = ANIM_CONFIG_MAGIC,
     .splash_speed     = SPLASH_SPEED,
     .thumb_pop        = THUMB_POP,
     .heatmap_decay_ms = HEATMAP_DECAY_MS,
@@ -33,9 +34,9 @@ static const anim_config_t ANIM_DEFAULTS = {
 void anim_config_load(void) {
     eeconfig_read_kb_datablock(&g_anim, 0, sizeof(g_anim));
 
-    // detecção de EEPROM virgem: primeiro byte 0xFF = nunca escrito.
-    // (a struct usa o primeiro campo como canário — splash_speed nunca é 0xFF)
-    if (g_anim.splash_speed == 0xFF) {
+    // magic sentinel: detecta EEPROM virgem (0x0000 no wear_leveling legacy,
+    // que complementa flash apagada), dados corrompidos, ou layout antigo.
+    if (g_anim.magic != ANIM_CONFIG_MAGIC) {
         g_anim = ANIM_DEFAULTS;
         eeconfig_update_kb_datablock(&g_anim, 0, sizeof(g_anim));
     }

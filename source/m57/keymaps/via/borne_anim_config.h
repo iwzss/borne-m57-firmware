@@ -214,22 +214,25 @@
 //   5. Atualize o VALUE_MAP no scripts/anim-config.py
 //   6. Aumente VIA_EEPROM_CUSTOM_CONFIG_SIZE em config.h se necessário
 
+#define ANIM_CONFIG_MAGIC 0xA57C  // sentinela: detecta EEPROM virgem/corrompido
+
 typedef struct PACKED {
+    uint16_t magic;              // offset 0-1: ANIM_CONFIG_MAGIC — detecção de dados válidos
     // --- splash wave ---
-    uint8_t  splash_speed;       // offset 0: velocidade de expansão (default SPLASH_SPEED)
+    uint8_t  splash_speed;       // offset 2: velocidade de expansão (default SPLASH_SPEED)
     // --- thumb cycling ---
-    uint8_t  thumb_pop;          // offset 1: brilho de pico do pulso (default THUMB_POP)
+    uint8_t  thumb_pop;          // offset 3: brilho de pico do pulso (default THUMB_POP)
     // --- heatmap ---
-    uint16_t heatmap_decay_ms;   // offset 2-3: intervalo entre decrementos (default HEATMAP_DECAY_MS)
+    uint16_t heatmap_decay_ms;   // offset 4-5: intervalo entre decrementos (default HEATMAP_DECAY_MS)
     // --- espaço reservado para futuros parâmetros ---
-    uint8_t  _reserved[28];      // offsets 4-31
+    uint8_t  _reserved[26];      // offsets 6-31
 } anim_config_t;
 
 _Static_assert(sizeof(anim_config_t) == 32, "anim_config_t must be 32 bytes");
 
 // value_id enum — referenciado pelo script host-side e pelo firmware
 enum anim_value_id {
-    ANIM_ID_SPLASH_SPEED     = 0x00,  // uint8
-    ANIM_ID_THUMB_POP        = 0x01,  // uint8
-    ANIM_ID_HEATMAP_DECAY_MS = 0x02,  // uint16
+    ANIM_ID_SPLASH_SPEED     = 0x01,  // uint8
+    ANIM_ID_THUMB_POP        = 0x02,  // uint8
+    ANIM_ID_HEATMAP_DECAY_MS = 0x03,  // uint16
 };

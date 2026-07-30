@@ -6,7 +6,7 @@ Uso:
   anim-config.py get <nome>            lê um parâmetro
   anim-config.py set <nome> <valor>    escreve um parâmetro
 
-Requer: pip install hidapi
+Requer: pip install hid
 """
 
 import struct
@@ -15,7 +15,7 @@ import sys
 try:
     import hid
 except ImportError:
-    sys.exit("erro: hidapi não instalado. Execute: pip install hidapi")
+    sys.exit("erro: biblioteca 'hid' não instalada. Execute: pip install hid")
 
 # === identificação USB ===
 VID        = 0x6401
@@ -32,9 +32,9 @@ PACKET_SIZE   = 32
 # === mapeamento value_id → (nome, struct.fmt, size_bytes) ===
 # Deve bater com o enum anim_value_id em borne_anim_config.h
 VALUE_MAP = {
-    0x00: ("splash_speed",      'B', 1),  # uint8
-    0x01: ("thumb_pop",         'B', 1),  # uint8
-    0x02: ("heatmap_decay_ms",  'H', 2),  # uint16
+    0x01: ("splash_speed",      'B', 1),  # uint8
+    0x02: ("thumb_pop",         'B', 1),  # uint8
+    0x03: ("heatmap_decay_ms",  'H', 2),  # uint16
 }
 
 NAME_TO_ID = {v[0]: k for k, v in VALUE_MAP.items()}
@@ -141,7 +141,7 @@ def main():
 
     cmd = sys.argv[1]
 
-    if cmd == 'help' or cmd == '--help' or cmd == '-h':
+    if cmd in ('help', '--help', '-h'):
         print_usage()
         return
 
@@ -150,7 +150,8 @@ def main():
         sys.exit("erro: teclado não encontrado. Conecte o borne-m57 via USB.")
 
     try:
-        dev = hid.Device(path=dev_info['path'])
+        dev = hid.device()
+        dev.open_path(dev_info['path'])
     except Exception as e:
         sys.exit(f"erro: não foi possível abrir o dispositivo: {e}")
 
