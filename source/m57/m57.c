@@ -122,11 +122,24 @@ void bootloader_jump(void) {
 // deliberately kept off (usb_disconnect() in is_keyboard_master_impl below);
 // re-arming it here would let the host enumerate a mute half - the exact
 // pre-saga symptom this file exists to prevent.
+
+// keyboard_post_init_kb sinaliza para housekeeping_task_kb que já tratou
+// a reconexão USB. Evita double-restart na primeira iteração do main loop.
+static bool usb_restarted_in_post_init = false;
+
 void housekeeping_task_kb(void) {
     static uint32_t next_check  = 1000; // first check ~1s after main loop starts
     static uint8_t  attempts    = 0;
 
     if (!is_keyboard_master()) return;
+
+    // Se post_init já forçou uma reconexão USB, espera 1s extra pro host
+    // enumerar antes do primeiro check do housekeeping.
+    if (usb_restarted_in_post_init) {
+        usb_restarted_in_post_init = false;
+        next_check = timer_read32() + 1000;
+    }
+
     if (attempts >= 3) return;
     if (timer_read32() < next_check) return;
 
@@ -198,4 +211,26 @@ bool is_keyboard_master_impl(void) {
         usb_disconnect();
     }
     return is_master;
+}
+
+// ============================================================================
+// keyboard_post_init_kb: reconexão USB limpa após firmware 100% inicializado
+// ============================================================================
+// init_usb_driver() levanta D+ ANTES do keyboard_init() completar. Se o
+// host tentou enumerar durante o polling de 3s do is_keyboard_master_impl(),
+// recebeu -71 e desistiu. Aqui forçamos uma reconexão com o firmware já
+// rodando o main loop — o host re-enumera em <500ms.
+//
+// Só faz sentido no master (slave está com USB desligado). Não interfere
+// no LUKS cold boot: se USB JÁ está configurado, não faz nada.
+
+void keyboard_post_init_kb(void) {
+    // Se o host tentou enumerar durante o keyboard_init e desistiu (-71),
+    // força uma reconexão limpa agora que o firmware está 100% pronto.
+    if (is_keyboard_master() &&
+        usb_device_state_get_configure_state() != USB_DEVICE_STATE_CONFIGURED) {
+        restart_usb_driver(&USB_DRIVER);
+        usb_restarted_in_post_init = true;
+    }
+    keyboard_post_init_user();
 }

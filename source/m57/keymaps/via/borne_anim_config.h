@@ -32,10 +32,10 @@
 #define HEATMAP_ENABLE            1       // 1=on, 0=off (desliga calor + ciclo de cores)
 
 // --- acúmulo de calor ---
-#define HEATMAP_BOOST_PRESS       800     // calor adicionado à tecla pressionada
-#define HEATMAP_BOOST_NEIGHBOR    300     // calor adicionado a cada vizinho
+#define HEATMAP_BOOST_PRESS       700     // calor adicionado à tecla pressionada
+#define HEATMAP_BOOST_NEIGHBOR    200     // calor adicionado a cada vizinho
 #define HEATMAP_RADIUS            1       // raio de vizinhança (Chebyshev: 1 = 3×3)
-#define HEATMAP_DECAY_MS          1       // intervalo entre decrementos (ms). cada LED perde 1 por tick
+#define HEATMAP_DECAY_MS          5       // intervalo entre decrementos (ms). cada LED perde 1 por tick
 
 // --- brilho ---
 #define HEATMAP_BRIGHTNESS_MAX    122400  // denominador da normalização (brightness * 255 / MAX → alpha)
@@ -56,9 +56,9 @@
 // distância Manhattan e desaparece ao longo de SPLASH_MS. Independente do
 // heatmap — pode ser ligado/desligado separadamente.
 
-#define SPLASH_ENABLE      0       // 1=on, 0=off
+#define SPLASH_ENABLE      1       // 1=on, 0=off
 #define SPLASH_MS          10000   // duração total da onda (ms)
-#define SPLASH_SPEED       6       // velocidade de expansão (unidades de distância/s)
+#define SPLASH_SPEED       9       // velocidade de expansão (unidades de distância/s)
 #define SPLASH_RADIUS      4       // espessura do anel (unidades de distância)
 
 // ============================================================================
