@@ -102,7 +102,9 @@ static const uint8_t led_matrix[58][2] = {
     {9,1}, {9,2}, {9,3},
 };
 
-static const uint8_t thumb_leds[6] = {26, 27, 28, 55, 56, 57};
+// thumb LEDs: left group {inner→outer}, right group {inner→outer} mirrored.
+// Left innermost=26, right innermost=57 — both halves start at the inner key.
+static const uint8_t thumb_leds[6] = {26, 27, 28, 57, 56, 55};
 
 static const uint8_t mod_colors[4][3] = {
     {MOD_COLOR_CTRL_R,  MOD_COLOR_CTRL_G,  MOD_COLOR_CTRL_B },
