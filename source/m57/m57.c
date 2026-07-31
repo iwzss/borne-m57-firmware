@@ -156,7 +156,25 @@ void housekeeping_task_kb(void) {
 // half, the un-cabled LEFT half still burns its full 60s window dark before
 // settling as slave (usb_connected_state() needs USB_ACTIVE, which never
 // comes without a cable). Bench before shortening; see todo.md.
+// 2026-07-31 resolved: VBUS early-bailout at 3s (see GOTGCTL + vbus_present()
+// block below) eliminates this wait when no host is physically connected.
 #include "usb_util.h"
+
+// ---------------------------------------------------------------------------
+// 2026-07-31: early bailout for the slave half (no USB cable, only TRRS).
+// OTG_FS_GOTGCTL bit 19 (BSVLD, B-session valid) reflects whether VBUS
+// voltage is present on the USB connector. On a half powered only by TRRS,
+// VBUS is 0 V and BSVLD stays 0 forever — there's no host to enumerate, so
+// waiting the full 60 s is pointless. On a cabled half, VBUS appears a few
+// ms after plug-in even before the host enumerates, so BSVLD rises to 1
+// early and the normal wait loop handles enumeration timing (LUKS cold boot).
+// ---------------------------------------------------------------------------
+#define STM32_OTGFS_BASE  0x50000000UL
+#define OTG_GOTGCTL_BSVLD (1UL << 19)
+
+static bool vbus_present(void) {
+    return (*(volatile uint32_t *)(STM32_OTGFS_BASE + 0x000UL) & OTG_GOTGCTL_BSVLD) != 0;
+}
 
 bool is_keyboard_left_impl(void); // raw SPLIT_HAND_PIN read - safe pre-init
 
@@ -167,6 +185,11 @@ bool is_keyboard_master_impl(void) {
         if (usb_connected_state()) {
             is_master = true;
             break;
+        }
+        // Após 3 s sem enumeração USB, se não há VBUS físico no conector,
+        // não há host conectado — desistir (TRRS-only → slave).
+        if (t >= 3000 && !vbus_present()) {
+            break; // is_master = false → slave
         }
         wait_ms(10);
     }

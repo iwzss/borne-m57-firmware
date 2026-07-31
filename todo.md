@@ -33,7 +33,7 @@ vendor set `BOOTLOADER=custom` in info.json but never wrote the implementation -
 both need the physical board; don't change code past this without running the check.
 
 1. **slave-gated usb self-heal** (shipped as a one-line guard in `housekeeping_task_kb`, m57.c): verify the LUKS cold-boot path still works (cable in left, both halves alive at the prompt) - the guard must not fire on the master half.
-2. **60s dark-left on desk replug into the right half**: measure it (source says up to 60s), then decide - document as acceptable, or break the left half's wait early (e.g. on split-serial traffic from an active master). don't shorten the 60s blindly - it's the LUKS fix.
+2. **60s dark-left on desk replug into the right half** — RESOLVED 2026-07-31 (commit led-mods): hardware VBUS detection via OTG_FS_GOTGCTL bit 19 (BSVLD). Se não há VBUS no conector → sem host físico → bail out em 3s. Se VBUS presente (LUKS cold boot) → espera normal de 60s mantida.
 
 ### feature: MO1+MO3 chord to reach a new layer
 
