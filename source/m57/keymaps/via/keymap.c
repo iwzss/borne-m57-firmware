@@ -192,32 +192,27 @@ static uint8_t kc_mod_bits(uint16_t kc) {
 
 
 #if THUMB_CYCLING_ENABLE
-static int8_t   thumb_cur = -1;
-static uint32_t thumb_start;
+static int8_t   thumb_cur     = -1;
+static uint8_t   thumb_cur_idx = 0;
+static uint32_t  thumb_start;
 
 static void thumb_pick_next(uint8_t led_min, uint8_t led_max) {
-    // round-robin sequencial pelos 3 thumb LEDs desta metade.
-    // primeiro loop: tenta achar um LED != thumb_cur no range.
-    for (uint8_t j = 0; j < 6; j++) {
-        uint8_t led = thumb_leds[j];
-        if (led >= led_min && led < led_max && (int8_t)led != thumb_cur) {
-            thumb_cur = (int8_t)led;
-            thumb_start = g_rgb_timer - (THUMB_HALF / 8);
-            return;
-        }
-    }
-    // fallback: se todos os LEDs válidos == thumb_cur (não deveria acontecer),
-    // pega o primeiro no range sem exclusão.
-    for (uint8_t j = 0; j < 6; j++) {
+    // round-robin: primeiro pick começa do índice 0; picks seguintes
+    // avançam a partir do LED atual +1 com wrap no array thumb_leds.
+    uint8_t start = (thumb_cur < 0) ? 0 : ((thumb_cur_idx + 1) % 6);
+    for (uint8_t i = 0; i < 6; i++) {
+        uint8_t j  = (start + i) % 6;
         uint8_t led = thumb_leds[j];
         if (led >= led_min && led < led_max) {
-            thumb_cur = (int8_t)led;
-            thumb_start = g_rgb_timer - (THUMB_HALF / 8);
+            thumb_cur     = (int8_t)led;
+            thumb_cur_idx = j;
+            thumb_start   = g_rgb_timer - (THUMB_HALF / 8);
             return;
         }
     }
-    // não deveria chegar aqui
-    thumb_cur = -1;
+    // fallback: nenhum LED válido (não deveria acontecer)
+    thumb_cur     = -1;
+    thumb_cur_idx = 0;
 }
 
 static uint8_t thumb_brightness(uint8_t led, uint8_t layer) {
