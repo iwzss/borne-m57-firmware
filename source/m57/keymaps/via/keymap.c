@@ -102,7 +102,9 @@ static const uint8_t led_matrix[58][2] = {
     {9,1}, {9,2}, {9,3},
 };
 
-static const uint8_t thumb_leds[6] = {26, 27, 28, 55, 56, 57};
+// thumb LEDs: left group {inner→outer}, right group {inner→outer} mirrored.
+// Left innermost=26, right innermost=57 — both halves start at the inner key.
+static const uint8_t thumb_leds[6] = {26, 27, 28, 57, 56, 55};
 
 static const uint8_t mod_colors[4][3] = {
     {MOD_COLOR_CTRL_R,  MOD_COLOR_CTRL_G,  MOD_COLOR_CTRL_B },
@@ -190,32 +192,26 @@ static uint8_t kc_mod_bits(uint16_t kc) {
 
 
 #if THUMB_CYCLING_ENABLE
-static int8_t   thumb_cur = -1;
-static uint32_t thumb_start;
+static int8_t   thumb_cur     = -1;
+static uint8_t   thumb_cur_idx = 0;
+static uint32_t  thumb_start;
 
+// avança thumb_cur para o próximo LED válido no array thumb_leds,
+// com wrap. primeiro pick começa do índice 0.
 static void thumb_pick_next(uint8_t led_min, uint8_t led_max) {
-    // round-robin sequencial pelos 3 thumb LEDs desta metade.
-    // primeiro loop: tenta achar um LED != thumb_cur no range.
-    for (uint8_t j = 0; j < 6; j++) {
-        uint8_t led = thumb_leds[j];
-        if (led >= led_min && led < led_max && (int8_t)led != thumb_cur) {
-            thumb_cur = (int8_t)led;
-            thumb_start = g_rgb_timer - (THUMB_HALF / 8);
-            return;
-        }
-    }
-    // fallback: se todos os LEDs válidos == thumb_cur (não deveria acontecer),
-    // pega o primeiro no range sem exclusão.
-    for (uint8_t j = 0; j < 6; j++) {
+    uint8_t start = (thumb_cur < 0) ? 0 : ((thumb_cur_idx + 1) % 6);
+    for (uint8_t i = 0; i < 6; i++) {
+        uint8_t j  = (start + i) % 6;
         uint8_t led = thumb_leds[j];
         if (led >= led_min && led < led_max) {
-            thumb_cur = (int8_t)led;
-            thumb_start = g_rgb_timer - (THUMB_HALF / 8);
+            thumb_cur     = (int8_t)led;
+            thumb_cur_idx = j;
+            thumb_start   = g_rgb_timer - (THUMB_HALF / 8);
             return;
         }
     }
-    // não deveria chegar aqui
-    thumb_cur = -1;
+    thumb_cur     = -1;
+    thumb_cur_idx = 0;
 }
 
 static uint8_t thumb_brightness(uint8_t led, uint8_t layer) {
@@ -355,6 +351,10 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
                                           (uint16_t)lc[1] * br / 255,
                                           (uint16_t)lc[2] * br / 255);
         }
+    } else {
+        // reset ao voltar pra layer 0 — a animação recomeça do início
+        thumb_cur     = -1;
+        thumb_cur_idx = 0;
     }
 #endif // THUMB_CYCLING_ENABLE
 
