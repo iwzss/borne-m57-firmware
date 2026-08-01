@@ -351,11 +351,10 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
                                           (uint16_t)lc[1] * br / 255,
                                           (uint16_t)lc[2] * br / 255);
         }
-    } else {
-        // reset ao voltar pra layer 0 — a animação recomeça do início
-        thumb_cur     = -1;
-        thumb_cur_idx = 0;
     }
+    // cycling continua em background mesmo na layer 0 — sem reset.
+    // thumb_brightness() retorna 0 em layer 0 (sem luz visível), mas
+    // thumb_cur mantém a posição pra quando voltar a uma layer > 0.
 #endif // THUMB_CYCLING_ENABLE
 
 #if MOD_INDICATORS_ENABLE
