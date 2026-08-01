@@ -102,10 +102,6 @@ static const uint8_t led_matrix[58][2] = {
     {9,1}, {9,2}, {9,3},
 };
 
-// thumb LEDs: left group {inner→outer}, right group {inner→outer} mirrored.
-// Left innermost=26, right innermost=57 — both halves start at the inner key.
-static const uint8_t thumb_leds[6] = {26, 27, 28, 57, 56, 55};
-
 static const uint8_t mod_colors[4][3] = {
     {MOD_COLOR_CTRL_R,  MOD_COLOR_CTRL_G,  MOD_COLOR_CTRL_B },
     {MOD_COLOR_SHIFT_R, MOD_COLOR_SHIFT_G, MOD_COLOR_SHIFT_B},
@@ -193,25 +189,26 @@ static uint8_t kc_mod_bits(uint16_t kc) {
 
 #if THUMB_CYCLING_ENABLE
 static int8_t   thumb_cur     = -1;
-static uint8_t   thumb_cur_idx = 0;
 static uint32_t  thumb_start;
 
-// avança thumb_cur para o próximo LED válido no array thumb_leds,
-// com wrap. primeiro pick começa do índice 0.
+// per-half thumb LEDs in cycling order (inner → outer, mirrored).
+// left:  {26, 27, 28}    right: {57, 56, 55}
+static const uint8_t thumb_left[3]  = {26, 27, 28};
+static const uint8_t thumb_right[3] = {57, 56, 55};
+
 static void thumb_pick_next(uint8_t led_min, uint8_t led_max) {
-    uint8_t start = (thumb_cur < 0) ? 0 : ((thumb_cur_idx + 1) % 6);
-    for (uint8_t i = 0; i < 6; i++) {
-        uint8_t j  = (start + i) % 6;
-        uint8_t led = thumb_leds[j];
-        if (led >= led_min && led < led_max) {
-            thumb_cur     = (int8_t)led;
-            thumb_cur_idx = j;
-            thumb_start   = g_rgb_timer - (THUMB_HALF / 8);
-            return;
-        }
+    // determina qual grupo (left ou right) usar baseado no range
+    const uint8_t *group;
+    if (led_min < 29)      group = thumb_left;
+    else                   group = thumb_right;
+
+    // acha o LED atual no grupo e pega o próximo (com wrap)
+    int8_t pos = -1;
+    for (uint8_t k = 0; k < 3; k++) {
+        if ((int8_t)group[k] == thumb_cur) { pos = (int8_t)k; break; }
     }
-    thumb_cur     = -1;
-    thumb_cur_idx = 0;
+    thumb_cur = (int8_t)group[(pos + 1) % 3];
+    thumb_start = g_rgb_timer - (THUMB_HALF / 8);
 }
 
 static uint8_t thumb_brightness(uint8_t led, uint8_t layer) {
@@ -342,8 +339,9 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
                 thumb_pick_next(led_min, led_max);
         }
         const uint8_t *lc = layer_colors[layer];
-        for (uint8_t j = 0; j < 6; j++) {
-            uint8_t led = thumb_leds[j];
+        const uint8_t *group = (led_min < 29) ? thumb_left : thumb_right;
+        for (uint8_t k = 0; k < 3; k++) {
+            uint8_t led = group[k];
             if (led < led_min || led >= led_max) continue;
             uint8_t br = thumb_brightness(led, layer);
             if (br)
